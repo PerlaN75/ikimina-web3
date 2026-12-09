@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IKIMINA</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A7A42">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{background:#0A7A42;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;color:#fff}
+.logo-wrap{width:140px;height:140px;border-radius:50%;background:#065A31;border:3px solid #D4AF37;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 0 6px rgba(212,175,55,.18),0 12px 30px rgba(0,0,0,.35);margin-bottom:18px}
+.star{font-size:72px;line-height:1;filter:drop-shadow(0 0 12px #FFD700)}
+.spark{position:absolute;color:#FFD700;font-size:14px}
+.s1{top:18px;left:22px}.s2{top:12px;right:24px}.s3{bottom:18px;left:18px}.s4{bottom:14px;right:20px}
+h1{font-size:42px;letter-spacing:3px;color:#D4AF37;font-weight:900}
+.sub{margin-top:8px;font-size:16px;opacity:.92;line-height:1.5}
+.install-btn{margin-top:28px;width:100%;max-width:320px;background:#D4AF37;color:#0A3D1F;border:none;padding:17px 20px;border-radius:14px;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.install-btn:active{transform:scale(.98)}
+.hint{margin-top:14px;font-size:13px;opacity:.85;line-height:1.5;max-width:320px}
+#iosHint{display:none;margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.5);padding:12px;border-radius:12px;font-size:13px;line-height:1.6;max-width:320px}
+#installedMsg{display:none;margin-top:16px;background:#fff;color:#0A7A42;padding:12px 16px;border-radius:12px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="logo-wrap">
+<span class="spark s1">✦</span><span class="spark s2">✦</span>
+<div class="star">⭐</div>
+<span class="spark s3">✦</span><span class="spark s4">✦</span>
+</div>
+<h1>IKIMINA</h1>
+<p class="sub">Tanga umusanzu hamwe.<br>Umutekano wizewe.</p>
+
+<button class="install-btn" id="installBtn">📲 Install App</button>
+<div id="iosHint">Kuri iPhone: Kanda <b>Share ⬆️</b> → <b>Add to Home Screen</b> → <b>Add</b></div>
+<div id="installedMsg">✅ App yashyizweho. Fungura kuri Home Screen.</div>
+<p class="hint" id="statusText">Kanda Install App, app ijye kuri telefoni yawe.</p>
+
+<script>
+let deferredPrompt = null;
+const btn = document.getElementById('installBtn');
+const iosHint = document.getElementById('iosHint');
+const installedMsg = document.getElementById('installedMsg');
+const statusText = document.getElementById('statusText');
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+if (isStandalone) {
+  installedMsg.style.display = 'block';
+  btn.textContent = 'Fungura Ikimina';
+  btn.onclick = () => { window.location.href = 'create-join.html'; };
+} else if (isIOS) {
+  iosHint.style.display = 'block';
+  btn.onclick = () => { iosHint.style.display = 'block'; };
+} else {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    statusText.textContent = 'App yiteguye kwinjizwa.';
+  });
+  btn.onclick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        statusText.textContent = 'Murakoze! App irimo kwinjizwa...';
+      }
+      deferredPrompt = null;
+    } else {
+      statusText.textContent = 'Kanda menu ya browser ⋮ → Install app / Add to Home Screen';
+    }
+  };
+}
+window.addEventListener('appinstalled', () => {
+  installedMsg.style.display = 'block';
+  setTimeout(() => { window.location.href = 'create-join.html'; }, 1200);
+});
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
