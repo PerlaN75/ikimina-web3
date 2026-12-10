@@ -6,8 +6,9 @@
 <title>IKIMINA</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0A7A42">
-<link rel="icon" href="logo.png">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" href="ikimina.jpg">
+<link rel="apple-touch-icon" href="ikimina.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 body{background:#0A7A42;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;color:#fff}
@@ -15,11 +16,11 @@ body{background:#0A7A42;min-height:100vh;min-height:100dvh;display:flex;flex-dir
 .star{font-size:72px;line-height:1;filter:drop-shadow(0 0 12px #FFD700)}
 .spark{position:absolute;color:#FFD700;font-size:14px}
 .s1{top:18px;left:22px}.s2{top:12px;right:24px}.s3{bottom:18px;left:18px}.s4{bottom:14px;right:20px}
-h1{font-size:42px;letter-spacing:3px;color:#D4AF37;font-weight:900}
-.sub{margin-top:8px;font-size:16px;opacity:.92;line-height:1.5}
+h1{font-family:'Archivo Black',system-ui,sans-serif;font-size:44px;letter-spacing:2px;color:#D4AF37;font-weight:400;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.sub{margin-top:10px;font-size:16px;font-weight:700;line-height:1.5;color:#FFEB9C}
 .install-btn{margin-top:28px;width:100%;max-width:320px;background:#D4AF37;color:#0A3D1F;border:none;padding:17px 20px;border-radius:14px;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .install-btn:active{transform:scale(.98)}
-.hint{margin-top:14px;font-size:13px;opacity:.85;line-height:1.5;max-width:320px}
+.hint{margin-top:14px;font-size:14px;opacity:.92;line-height:1.5;max-width:320px}
 #iosHint{display:none;margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.5);padding:12px;border-radius:12px;font-size:13px;line-height:1.6;max-width:320px}
 #installedMsg{display:none;margin-top:16px;background:#fff;color:#0A7A42;padding:12px 16px;border-radius:12px;font-weight:800}
 </style>
@@ -31,12 +32,12 @@ h1{font-size:42px;letter-spacing:3px;color:#D4AF37;font-weight:900}
 <span class="spark s3">✦</span><span class="spark s4">✦</span>
 </div>
 <h1>IKIMINA</h1>
-<p class="sub">Tanga umusanzu hamwe.<br>Umutekano wizewe.</p>
+<p class="sub">Izigamire wiyubakira Ejo Hawe Heza</p>
 
 <button class="install-btn" id="installBtn">📲 Install App</button>
 <div id="iosHint">Kuri iPhone: Kanda <b>Share ⬆️</b> → <b>Add to Home Screen</b> → <b>Add</b></div>
 <div id="installedMsg">✅ App yashyizweho. Fungura kuri Home Screen.</div>
-<p class="hint" id="statusText">Kanda Install App, app ijye kuri telefoni yawe.</p>
+<p class="hint" id="statusText">Kanda kuri Install App, ubike App kuri Telephone yawe</p>
 
 <script>
 let deferredPrompt = null;
