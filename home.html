@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IKIMINA - Home</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A7A42">
+<link rel="icon" href="ikimina.jpg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:#F2F2F2;min-height:100vh;padding-bottom:30px}
+.header{background:#0A7A42;color:#fff;padding:20px 18px 26px;border-radius:0 0 22px 22px}
+.header h1{font-size:22px;color:#D4AF37}
+.header p{font-size:13px;opacity:.9;margin-top:4px}
+.codeBox{margin-top:14px;background:rgba(255,255,255,.14);border:1px solid #D4AF37;padding:10px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.codeBox b{font-size:18px;letter-spacing:1px}
+.codeBox button{background:#D4AF37;border:none;padding:7px 10px;border-radius:8px;font-weight:900;color:#0A3D1F}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.stat{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat span{font-size:12px;color:#666}
+.stat b{display:block;font-size:22px;margin-top:6px;color:#0A7A42}
+.card{background:#fff;margin:0 16px 14px;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h3{font-size:15px;margin-bottom:12px}
+.card input,.card select{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:10px;font-size:15px;margin-bottom:10px}
+.btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:10px;font-weight:900;font-size:16px}
+.btn.gold{background:#D4AF37;color:#0A3D1F}
+.member{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEE;font-size:14px}
+.member:last-child{border:none}
+.badge{background:#E8F5ED;color:#0A7A42;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.msg{text-align:center;font-size:13px;font-weight:700;color:#0A7A42;margin-top:8px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="header">
+<h1 id="ikiminaName">IKIMINA</h1>
+<p id="userLine">Murakaza neza</p>
+<div class="codeBox"><span>Code: <b id="codeText">-</b></span><button onclick="shareCode()">Sangiza</button></div>
+</div>
+<div class="stats">
+<div class="stat"><span>Abanyamuryango</span><b id="memberCount">0</b></div>
+<div class="stat"><span>Total Saved (RWF)</span><b id="totalSaved">0</b></div>
+</div>
+<div class="card">
+<h3>💰 Tanga Umusanzu</h3>
+<input id="amount" type="number" placeholder="Amafaranga - E.g. 5000" inputmode="numeric">
+<select id="payMethod"><option>MTN MoMo</option><option>Airtel Money</option><option>Cash</option><option>Bank</option></select>
+<button class="btn" onclick="addContribution()">Ohereza Umusanzu</button>
+<div class="msg" id="payMsg"></div>
+</div>
+<div class="card">
+<h3>👥 Abanyamuryango</h3>
+<div id="memberList">Turimo gukurura...</div>
+</div>
+<div class="card">
+<button class="btn gold" onclick="shareCode()">📲 Sangiza Code kuri WhatsApp</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978",
+  authDomain: "ikimina-web3.firebaseapp.com",
+  projectId: "ikimina-web3",
+  storageBucket: "ikimina-web3.firebasestorage.app",
+  messagingSenderId: "273350291130",
+  appId: "1:273350291130:web:2e4e28fc72bd2562c85c83",
+  measurementId: "G-N9ECRRELB2"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const code = localStorage.getItem('ikimina_code');
+const name = localStorage.getItem('ikimina_name') || 'IKIMINA';
+const user = JSON.parse(localStorage.getItem('ikimina_user') || '{}');
+if(!code){ window.location.href = 'create-join.html'; }
+document.getElementById('ikiminaName').textContent = name;
+document.getElementById('codeText').textContent = code;
+document.getElementById('userLine').textContent = 'Murakaza neza, ' + (user.name || '') + ' • ' + (user.role === 'admin' ? 'Umuyobozi' : 'Umunyamuryango');
+window.shareCode = function(){
+  const text = 'Injira mu Ikimina "' + name + '"! Code: ' + code + ' — Fungura: https://perlan75.github.io/ikimina-web3/';
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+};
+window.addContribution = async function(){
+  const amount = Number(document.getElementById('amount').value);
+  const method = document.getElementById('payMethod').value;
+  const msg = document.getElementById('payMsg');
+  if(!amount || amount <= 0){ msg.textContent = 'Shyiramo amafaranga.'; return; }
+  try{
+    await addDoc(collection(db, 'ikiminas', code, 'contributions'), { name: user.name, phone: user.phone, amount, method, createdAt: serverTimestamp() });
+    msg.textContent = 'Murakoze! Umusanzu wa ' + amount.toLocaleString() + ' RWF wakiriwe.';
+    document.getElementById('amount').value = '';
+  }catch(e){ msg.textContent = e.message; }
+};
+onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
+  document.getElementById('memberCount').textContent = snap.size;
+  let html = '';
+  snap.forEach(d => { const m = d.data(); html += '<div class="member"><span>' + m.name + ' • ' + m.phone + '</span><span class="badge">' + m.role + '</span></div>'; });
+  document.getElementById('memberList').innerHTML = html || 'Nta muntu uraboneka.';
+});
+onSnapshot(collection(db, 'ikiminas', code, 'contributions'), (snap) => {
+  let total = 0;
+  snap.forEach(d => total += Number(d.data().amount || 0));
+  document.getElementById('totalSaved').textContent = total.toLocaleString();
+});
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
