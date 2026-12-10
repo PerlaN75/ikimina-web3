@@ -1,5 +1,5 @@
-const CACHE = 'ikimina-v1';
-const FILES = ['index.html','create-join.html','manifest.json','logo.png'];
+const CACHE = 'ikimina-v2';
+const FILES = ['index.html','create-join.html','home.html','manifest.json','ikimina.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
