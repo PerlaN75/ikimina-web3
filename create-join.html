@@ -24,6 +24,7 @@ body{background:#0A7A42;min-height:100vh;min-height:100dvh;padding:20px 18px cal
 .card input:focus{border-color:#0A7A42}
 .btn{width:100%;margin-top:18px;background:#0A7A42;color:#fff;border:none;padding:15px;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer}
 .btn.gold{background:#D4AF37;color:#0A3D1F}
+.btn:disabled{opacity:.6}
 .msg{margin-top:12px;text-align:center;font-size:14px;font-weight:700;color:#0A7A42;min-height:20px}
 .hint{text-align:center;margin-top:14px;font-size:12px;opacity:.85;line-height:1.6;max-width:380px;margin-left:auto;margin-right:auto}
 .back{display:block;text-align:center;margin-top:16px;color:#D4AF37;text-decoration:none;font-weight:800}
@@ -35,12 +36,10 @@ body{background:#0A7A42;min-height:100vh;min-height:100dvh;padding:20px 18px cal
 <h1>IKIMINA</h1>
 <p>Tanga umusanzu hamwe</p>
 </div>
-
 <div class="tabs">
 <button class="tab active" id="tabCreate" onclick="showTab('create')">Shinga Ikimina</button>
 <button class="tab" id="tabJoin" onclick="showTab('join')">Injira mu Ikimina</button>
 </div>
-
 <div class="card" id="createCard">
 <label>Izina ry'Ikimina</label>
 <input id="cName" placeholder="E.g. Ikimina Abizeranye">
@@ -48,10 +47,9 @@ body{background:#0A7A42;min-height:100vh;min-height:100dvh;padding:20px 18px cal
 <input id="cAdmin" placeholder="E.g. Perla">
 <label>Telefoni</label>
 <input id="cPhone" placeholder="078..." inputmode="tel">
-<button class="btn gold" onclick="createIkimina()">Shinga Ikimina</button>
+<button class="btn gold" id="cBtn" onclick="createIkimina()">Shinga Ikimina</button>
 <div class="msg" id="cMsg"></div>
 </div>
-
 <div class="card" id="joinCard" style="display:none">
 <label>Code y'Ikimina</label>
 <input id="jCode" placeholder="E.g. IKIM-4821" style="text-transform:uppercase">
@@ -59,50 +57,71 @@ body{background:#0A7A42;min-height:100vh;min-height:100dvh;padding:20px 18px cal
 <input id="jName" placeholder="E.g. Perla">
 <label>Telefoni</label>
 <input id="jPhone" placeholder="078..." inputmode="tel">
-<button class="btn" onclick="joinIkimina()">Injira</button>
+<button class="btn" id="jBtn" onclick="joinIkimina()">Injira</button>
 <div class="msg" id="jMsg"></div>
 </div>
-
 <p class="hint">Nyuma yo gushinga Ikimina, uzahabwa Code. Sangiza abandi iyo Code kuri WhatsApp, binjire.</p>
 <a class="back" href="index.html">← Subira</a>
 
-<script>
-function showTab(which){
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978",
+  authDomain: "ikimina-web3.firebaseapp.com",
+  projectId: "ikimina-web3",
+  storageBucket: "ikimina-web3.firebasestorage.app",
+  messagingSenderId: "273350291130",
+  appId: "1:273350291130:web:2e4e28fc72bd2562c85c83",
+  measurementId: "G-N9ECRRELB2"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window.showTab = function(which){
   document.getElementById('tabCreate').classList.toggle('active', which==='create');
   document.getElementById('tabJoin').classList.toggle('active', which==='join');
   document.getElementById('createCard').style.display = which==='create' ? 'block' : 'none';
   document.getElementById('joinCard').style.display = which==='join' ? 'block' : 'none';
-}
-function makeCode(){
-  return 'IKIM-' + Math.floor(1000 + Math.random()*9000);
-}
-function createIkimina(){
+};
+function makeCode(){ return 'IKIM-' + Math.floor(1000 + Math.random()*9000); }
+window.createIkimina = async function(){
   const name = document.getElementById('cName').value.trim();
   const admin = document.getElementById('cAdmin').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
   const msg = document.getElementById('cMsg');
+  const btn = document.getElementById('cBtn');
   if(!name || !admin || !phone){ msg.textContent = 'Uzuza ibisabwa byose.'; return; }
-  const code = makeCode();
-  const data = { name, admin, phone, code, role: 'admin', createdAt: new Date().toISOString() };
-  localStorage.setItem('ikimina_current', JSON.stringify(data));
-  msg.textContent = 'Ikimina cyashinzwe! Code yawe: ' + code;
-  setTimeout(()=>{ window.location.href = 'home.html'; }, 1200);
-}
-function joinIkimina(){
+  btn.disabled = true; msg.textContent = 'Turimo gushinga...';
+  try{
+    const code = makeCode();
+    await setDoc(doc(db, 'ikiminas', code), { name, admin, phone, code, createdAt: serverTimestamp() });
+    await addDoc(collection(db, 'ikiminas', code, 'members'), { name: admin, phone, role: 'admin', createdAt: serverTimestamp() });
+    localStorage.setItem('ikimina_code', code);
+    localStorage.setItem('ikimina_name', name);
+    localStorage.setItem('ikimina_user', JSON.stringify({ name: admin, phone, role: 'admin' }));
+    msg.textContent = 'Ikimina cyashinzwe! Code: ' + code;
+    setTimeout(()=>{ window.location.href = 'home.html'; }, 1000);
+  }catch(e){ msg.textContent = 'Habaye ikibazo: ' + e.message; btn.disabled = false; }
+};
+window.joinIkimina = async function(){
   const code = document.getElementById('jCode').value.trim().toUpperCase();
   const name = document.getElementById('jName').value.trim();
   const phone = document.getElementById('jPhone').value.trim();
   const msg = document.getElementById('jMsg');
+  const btn = document.getElementById('jBtn');
   if(!code || !name || !phone){ msg.textContent = 'Uzuza ibisabwa byose.'; return; }
-  const saved = JSON.parse(localStorage.getItem('ikimina_current') || 'null');
-  if(saved && saved.code === code){
-    localStorage.setItem('ikimina_member', JSON.stringify({ name, phone, code, role: 'member' }));
-    msg.textContent = 'Murakaza neza muri ' + saved.name;
+  btn.disabled = true; msg.textContent = 'Turimo kwinjira...';
+  try{
+    const snap = await getDoc(doc(db, 'ikiminas', code));
+    if(!snap.exists()){ msg.textContent = 'Code ntiyabonetse. Reba neza Code.'; btn.disabled = false; return; }
+    await addDoc(collection(db, 'ikiminas', code, 'members'), { name, phone, role: 'member', createdAt: serverTimestamp() });
+    localStorage.setItem('ikimina_code', code);
+    localStorage.setItem('ikimina_name', snap.data().name);
+    localStorage.setItem('ikimina_user', JSON.stringify({ name, phone, role: 'member' }));
+    msg.textContent = 'Murakaza neza muri ' + snap.data().name;
     setTimeout(()=>{ window.location.href = 'home.html'; }, 1000);
-  } else {
-    msg.textContent = 'Code ntiyabonetse kuri iyi telefoni. Saba Admin Code nyayo.';
-  }
-}
+  }catch(e){ msg.textContent = 'Habaye ikibazo: ' + e.message; btn.disabled = false; }
+};
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
