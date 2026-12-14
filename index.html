@@ -16,26 +16,31 @@ body{background:#0A7A42;min-height:100vh;display:flex;justify-content:center}
 .star{font-size:88px;line-height:1;background:linear-gradient(180deg,#FFE97A,#D4AF37 60%,#9A7B00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35));position:relative;z-index:2}
 h1{font-size:44px;letter-spacing:3px;color:#fff;margin-top:10px;position:relative;z-index:2}
 h1 span{color:#D4AF37}
-.sub{font-size:16px;line-height:1.5;opacity:.95;margin-top:12px;position:relative;z-index:2}
+.sub{font-size:16px;line-height:1.5;margin-top:12px;position:relative;z-index:2}
 .sub b{color:#FFE97A}
-.card{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.6);border-radius:18px;padding:16px;margin-top:22px;width:100%;position:relative;z-index:2}
-.card p{font-size:14px;line-height:1.6}
-.card b{color:#FFE97A}
+.card{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.6);border-radius:18px;padding:16px 16px 16px 18px;margin-top:22px;width:100%;position:relative;z-index:2;text-align:left}
+.card p{font-size:14px;line-height:1.9}
 .btn{width:100%;background:#D4AF37;color:#0A3D1F;border:none;padding:16px;border-radius:14px;font-weight:900;font-size:18px;margin-top:20px;cursor:pointer;position:relative;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .btn:active{transform:scale(.98)}
 .btn2{width:100%;background:transparent;color:#fff;border:2px solid #fff;padding:14px;border-radius:14px;font-weight:800;font-size:16px;margin-top:10px;cursor:pointer;position:relative;z-index:2}
-.small{font-size:12px;opacity:.75;margin-top:14px;line-height:1.5;position:relative;z-index:2}
+.small{font-size:12px;opacity:.85;margin-top:14px;line-height:1.6;position:relative;z-index:2}
+.small b{color:#FFE97A}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="star">✦</div>
   <h1>IKI<span>MINA</span></h1>
-  <div class="sub"><b>Izigamire wiyubakira Ejo Hawe Heza</b><br>Tanga umusanzu hamwe, ukure hamwe.</div>
-  <div class="card"><p>🤝 <b>Shinga Ikimina</b> cyangwa <b>Injira</b> mu cy'abandi<br>💰 Tanga umusanzu • 📊 Reba total saved<br>👥 Reba abanyamuryango bose</p></div>
+  <div class="sub"><b>Izigamire wiyubakira Ejo Hawe Heza</b></div>
+  <div class="card"><p>
+    . Shinga Ikimina (Umuyobozi)<br>
+    . Injira (Umunyamuryango) ukoresheje Code wahawe n'Umuyobozi wawe<br>
+    . Reba ko imisanzu yawe yanditswe neza<br>
+    . Reba uko andi bizigama wizigamire kubarusha
+  </p></div>
   <button class="btn" id="installBtn" onclick="doInstall()">📲 Install App</button>
   <button class="btn2" onclick="enterApp()">Fungura App →</button>
-  <div class="small">Niba Install itagaragara, kanda ⋮ → Add to Home screen<br>v302</div>
+  <div class="small"><b>Secured - Faster - Reliable</b><br>Kigali - Rwanda V.302</div>
 </div>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js?v=302'); }
