@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json?v=302">
 <meta name="theme-color" content="#0A7A42">
 <link rel="icon" href="ikimina.jpg?v=302">
-<link rel="apple-touch-icon" href="ikimina.jpg?v=302">
+<link rel="apple-touch-icon" href="icon-192.png?v=302">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
@@ -68,9 +68,7 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
   </div>
   <div style="height:14px"></div>
 </div>
-
 <div class="codeBox"><span>Code y'Ikimina: <b id="codeText">-</b></span><button onclick="shareCode()">Sangiza</button></div>
-
 <div class="card">
   <h3>💰 Tanga Umusanzu</h3>
   <div class="quick">
@@ -84,16 +82,13 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
   <button class="btn" onclick="addContribution()">Ohereza Umusanzu</button>
   <div class="msg" id="payMsg"></div>
 </div>
-
 <div class="card">
   <h3>👥 Abanyamuryango</h3>
   <div id="memberList">Turimo gukurura...</div>
 </div>
-
 <div class="card">
   <button class="btn gold" onclick="shareCode()">📲 Sangiza Code kuri WhatsApp</button>
 </div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
