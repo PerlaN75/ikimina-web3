@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IKIMINA - Hitamo</title>
-<link rel="manifest" href="manifest.json?v=302">
+<link rel="manifest" href="manifest.json?v=303">
 <meta name="theme-color" content="#0A7A42">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -18,25 +18,42 @@ p.sub{font-size:13px;color:#666;margin-top:4px}
 .card h3{color:#0A7A42;font-size:18px}
 .card p{font-size:13px;color:#666;margin-top:6px;line-height:1.5}
 .card.gold{border:2px solid #D4AF37}
+.card.green{border:2px solid #0A7A42}
 .btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:12px}
 .btn.gold{background:#D4AF37;color:#0A3D1F}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="back" onclick="location.href='index.html?v=302'">← Garuka</div>
+<div class="back" onclick="location.href='index.html?v=303'">← Garuka</div>
 <h1>IKI<span>MINA</span></h1>
 <p class="sub">Hitamo uko winjira:</p>
-<div class="card" onclick="location.href='injira.html?v=302'">
+
+<div class="card green" id="continueCard" style="display:none" onclick="location.href='home.html?v=303'">
+<h3>✅ Komeza muri <span id="continueName"></span></h3>
+<p>Usanzwe winjiye. Kanda hano ujye mu rugo utongeye kwinjiza Code.</p>
+<button class="btn">Komeza →</button>
+</div>
+
+<div class="card" onclick="location.href='injira.html?v=303'">
 <h3>🔑 Injira — Umunyamuryango</h3>
 <p>Kwiyandikisha bwa mbere, cyangwa kwinjira niba waranditswe. Ukeneye: Code, Izina, Telefone.</p>
 <button class="btn">Injira →</button>
 </div>
-<div class="card gold" onclick="location.href='umuyobozi.html?v=302'">
+<div class="card gold" onclick="location.href='umuyobozi.html?v=303'">
 <h3>👑 Umuyobozi</h3>
 <p>Shinga Ikimina, Genzura Ikimina, Andika Imisanzu, Andika Ingoboka.</p>
 <button class="btn gold">Umuyobozi →</button>
 </div>
 </div>
+<script>
+const code = localStorage.getItem('ikimina_code');
+const name = localStorage.getItem('ikimina_name');
+if(code && name){
+  document.getElementById('continueName').textContent = name;
+  document.getElementById('continueCard').style.display = 'block';
+}
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=303'); }
+</script>
 </body>
 </html>
