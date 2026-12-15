@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IKIMINA - Umuyobozi</title>
-<link rel="manifest" href="manifest.json?v=303">
+<link rel="manifest" href="manifest.json?v=304">
 <meta name="theme-color" content="#0A7A42">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -54,7 +54,7 @@ tfoot td.left{text-align:left}
 </head>
 <body>
 <div class="wrap">
-<div class="back" onclick="location.href='create-join.html?v=303'">← Garuka</div>
+<div class="back" onclick="location.href='create-join.html?v=304'">← Garuka</div>
 <h1>IKI<span>MINA</span> • Umuyobozi</h1>
 <p id="adminInfo" style="font-size:13px;color:#666;margin-top:4px"></p>
 <div id="authBox">
@@ -83,12 +83,11 @@ tfoot td.left{text-align:left}
 </div>
 <div class="card" id="panel_genzura">
 <h3>👥 Genzura Ikimina — <span id="ikiminaCode"></span></h3>
-<p style="font-size:12px;color:#888">Ha iyi Code abanyamuryango nibayibagirwa: <b id="ikiminaCode2" style="color:#0A7A42"></b></p>
+<p style="font-size:12px;color:#888">Code y'Ikimina: <b id="ikiminaCode2" style="color:#0A7A42"></b> — Ha iyi Code abanyamuryango nibayibagirwa</p>
 <div class="stat"><div><small>Abanyamuryango</small><b id="statMembers">0</b></div><div><small>Total Imisanzu</small><b id="statSavings">0</b></div><div><small>Atishyuwe</small><b id="statUnpaid" style="color:#C00">0</b></div></div>
-<div id="memberList" style="margin-top:10px">Turimo gukurura...</div>
 <h3 style="margin-top:18px">💰 Imisanzu</h3>
 <div class="tableWrap"><table><thead id="imisanzuHead"></thead><tbody id="imisanzuBody"></tbody><tfoot id="imisanzuFoot"></tfoot></table></div>
-<div class="hint">Columns = amatariki Umuyobozi yanditseho. — = Ntiyatanze.</div>
+<div class="hint">Kurura ibumoso ubone amatariki yose. — = Ntiyatanze.</div>
 <h3 style="margin-top:18px">🤝 Ingoboka</h3>
 <div class="tableWrap"><table class="loan"><thead id="ingobokaHead"></thead><tbody id="ingobokaBody"></tbody><tfoot id="ingobokaFoot"></tfoot></table></div>
 <div class="hint">❌ = Atishyuwe • <span style="text-decoration:line-through;color:#0A7A42">5,000</span> = Ayishyuwe</div>
@@ -220,9 +219,6 @@ function listenMembers(){
     snap.forEach(d=>{ const m=d.data(); const k=normMemberKey(m); if(!byKey.has(k)||m.role==='admin') byKey.set(k,m); });
     members=[...byKey.values()].sort((a,b)=> (b.role==='admin'?1:0)-(a.role==='admin'?1:0) || a.name.localeCompare(b.name));
     document.getElementById('statMembers').textContent = members.length;
-    let html='';
-    members.forEach(m=>{ html+='<div class="row"><div><b>'+m.name+'</b><br><small>'+normPhone(m.phone)+' • '+(m.role==='admin'?'Umuyobozi':'Umunyamuryango')+'</small></div><span class="badge paid">Code: '+code+'</span></div>'; });
-    document.getElementById('memberList').innerHTML = html || 'Nta muntu.';
     const opts = members.map(m=>'<option value="'+normPhone(m.phone)+'">'+m.name+' — '+normPhone(m.phone)+'</option>').join('');
     document.getElementById('s_member').innerHTML = opts;
     document.getElementById('l_member').innerHTML = opts;
@@ -273,7 +269,7 @@ window.addIngoboka = async function(){
 };
 window.toggleLoan = async function(id, newStatus){ await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { status:newStatus }); };
 window.deleteEntry = async function(colName, id){ if(confirm('Urashaka gusiba iyi nyandiko?')){ await deleteDoc(doc(db,'ikiminas',code,colName,id)); } };
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=303'); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=304'); }
 </script>
 </body>
 </html>
