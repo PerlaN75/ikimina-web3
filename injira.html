@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IKIMINA - Injira</title>
-<link rel="manifest" href="manifest.json?v=302">
+<link rel="manifest" href="manifest.json?v=303">
 <meta name="theme-color" content="#0A7A42">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -22,7 +22,7 @@ input{width:100%;padding:13px;border:2px solid #E5E5E5;border-radius:12px;font-s
 </head>
 <body>
 <div class="wrap">
-<div class="back" onclick="location.href='create-join.html?v=302'">← Garuka</div>
+<div class="back" onclick="location.href='create-join.html?v=303'">← Garuka</div>
 <h1>IKI<span>MINA</span></h1>
 <div class="card">
 <h3>🔑 Injira mu Ikimina</h3><br>
@@ -56,15 +56,16 @@ window.joinIkimina = async function(){
       localStorage.setItem('ikimina_code', code);
       localStorage.setItem('ikimina_name', snap.data().name);
       localStorage.setItem('ikimina_user', JSON.stringify({ name: old.name, phone, role: old.role }));
-      window.location.href = 'home.html?v=302'; return;
+      window.location.href = 'home.html?v=303'; return;
     }
     await setDoc(doc(db, 'ikiminas', code, 'members', phone), { name, phone, role: 'member', createdAt: serverTimestamp() });
     localStorage.setItem('ikimina_code', code);
     localStorage.setItem('ikimina_name', snap.data().name);
     localStorage.setItem('ikimina_user', JSON.stringify({ name, phone, role: 'member' }));
-    window.location.href = 'home.html?v=302';
+    window.location.href = 'home.html?v=303';
   }catch(e){ msg.textContent = e.message; }
 };
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=303'); }
 </script>
 </body>
 </html>
