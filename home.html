@@ -27,16 +27,11 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
 .codeBox{margin:14px 18px 0;background:#fff;border:1.5px dashed #D4AF37;padding:12px 14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .codeBox span{font-size:13px;color:#666}
 .codeBox b{font-size:20px;letter-spacing:2px;color:#0A7A42}
-.codeBox button{background:#D4AF37;border:none;padding:8px 12px;border-radius:9px;font-weight:900;color:#0A3D1F}
 .card{background:#fff;margin:16px 16px 0;border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .card h3{font-size:16px;margin-bottom:12px}
-.card input,.card select{width:100%;padding:13px;border:2px solid #E5E5E5;border-radius:12px;font-size:15px;margin-bottom:10px;outline:none;background:#FBFBFB}
-.card input:focus,.card select:focus{border-color:#0A7A42}
-.quick{display:flex;gap:8px;margin-bottom:10px}
-.quick button{flex:1;padding:9px;border:1.5px solid #E5E5E5;background:#F8F8F8;border-radius:10px;font-weight:800;color:#0A7A42}
 .btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer}
-.btn.gold{background:#D4AF37;color:#0A3D1F}
 .btn.outline{background:#fff;color:#0A7A42;border:2px solid #0A7A42}
+.btn.small{width:60%;display:block;margin:0 auto}
 .btn:active{transform:scale(.98)}
 .member{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #F0F0F0;font-size:14px;gap:8px}
 .member:last-child{border:none}
@@ -46,8 +41,8 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
 .member-left small{display:block;color:#888;font-size:11px}
 .badge{background:#E8F5ED;color:#0A7A42;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
 .badge.admin{background:#FFF3C4;color:#7A5A00}
-.msg{text-align:center;font-size:13px;font-weight:700;color:#0A7A42;margin-top:8px;min-height:18px}
 .empty{text-align:center;color:#999;font-size:13px;padding:14px 0}
+.bottom-btns{background:transparent;box-shadow:none;text-align:center}
 </style>
 </head>
 <body>
@@ -69,34 +64,18 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
   </div>
   <div style="height:14px"></div>
 </div>
-<div class="codeBox"><span>Code y'Ikimina: <b id="codeText">-</b></span><button onclick="shareCode()">Sangiza</button></div>
-<div class="card">
-  <h3>💰 Tanga Umusanzu</h3>
-  <div class="quick">
-    <button type="button" onclick="setAmount(2000)">2,000</button>
-    <button type="button" onclick="setAmount(5000)">5,000</button>
-    <button type="button" onclick="setAmount(10000)">10,000</button>
-    <button type="button" onclick="setAmount(20000)">20,000</button>
-  </div>
-  <input id="amount" type="number" placeholder="Amafaranga - E.g. 5000" inputmode="numeric">
-  <select id="payMethod"><option>MTN MoMo</option><option>Airtel Money</option><option>Cash</option><option>Bank</option></select>
-  <button class="btn" onclick="addContribution()">Ohereza Umusanzu</button>
-  <div class="msg" id="payMsg"></div>
-</div>
+<div class="codeBox"><span>Code y'Ikimina: <b id="codeText">-</b></span></div>
 <div class="card">
   <h3>👥 Abanyamuryango</h3>
   <div id="memberList">Turimo gukurura...</div>
 </div>
-<div class="card">
-  <button class="btn gold" onclick="shareCode()">📲 Sangiza Code kuri WhatsApp</button>
-</div>
-<div class="card">
-  <button class="btn outline" onclick="goToCreateJoin()">← Garuka kuri Shinga / Injira</button>
-  <button class="btn outline" style="margin-top:10px;border-color:#C00;color:#C00" onclick="logoutIkimina()">Sohoka mu Ikimina</button>
+<div class="card bottom-btns">
+  <button class="btn outline small" onclick="goToCreateJoin()">Shinga / Injira</button>
+  <button class="btn outline small" style="margin-top:12px;border-color:#C00;color:#C00" onclick="logoutIkimina()">Sohoka mu Ikimina</button>
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978",
   authDomain: "ikimina-web3.firebaseapp.com",
@@ -117,10 +96,7 @@ document.getElementById('codeText').textContent = code;
 document.getElementById('codeText2').textContent = code;
 document.getElementById('avatarLetter').textContent = (user.name || 'I').charAt(0).toUpperCase();
 document.getElementById('userLine').textContent = 'Murakaza neza, ' + (user.name || '') + ' • ' + (user.role === 'admin' ? 'Umuyobozi' : 'Umunyamuryango');
-window.setAmount = function(v){ document.getElementById('amount').value = v; };
-window.goToCreateJoin = function(){
-  window.location.href = 'create-join.html?v=302';
-};
+window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=302'; };
 window.logoutIkimina = function(){
   if(confirm('Urashaka gusohoka muri ' + name + '? Uzongera kwinjira ukoresheje Code.')){
     localStorage.removeItem('ikimina_code');
@@ -129,25 +105,17 @@ window.logoutIkimina = function(){
     window.location.href = 'create-join.html?v=302';
   }
 };
-window.shareCode = function(){
-  const text = 'Injira mu Ikimina "' + name + '"! Code: ' + code + ' — Fungura: https://ikimina-web3.web.app/?v=302';
-  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-};
-window.addContribution = async function(){
-  const amount = Number(document.getElementById('amount').value);
-  const method = document.getElementById('payMethod').value;
-  const msg = document.getElementById('payMsg');
-  if(!amount || amount <= 0){ msg.textContent = 'Shyiramo amafaranga.'; return; }
-  try{
-    await addDoc(collection(db, 'ikiminas', code, 'contributions'), { name: user.name, phone: user.phone, amount, method, createdAt: serverTimestamp() });
-    msg.textContent = 'Murakoze! Umusanzu wa ' + amount.toLocaleString() + ' RWF wakiriwe.';
-    document.getElementById('amount').value = '';
-  }catch(e){ msg.textContent = e.message; }
-};
 onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
-  document.getElementById('memberCount').textContent = snap.size;
+  const byPhone = new Map();
+  snap.forEach(d => {
+    const m = d.data();
+    const key = (m.phone || '').trim() || m.name;
+    if(!byPhone.has(key) || m.role === 'admin'){ byPhone.set(key, m); }
+  });
+  const unique = [...byPhone.values()];
+  document.getElementById('memberCount').textContent = unique.length;
   let html = '';
-  snap.forEach(d => { const m = d.data(); const isAdmin = m.role === 'admin'; html += '<div class="member"><div class="member-left"><div class="member-ava">' + (m.name||'?').charAt(0).toUpperCase() + '</div><div>' + m.name + '<small>' + m.phone + '</small></div></div><span class="badge ' + (isAdmin?'admin':'') + '">' + (isAdmin?'Umuyobozi':'Umunyamuryango') + '</span></div>'; });
+  unique.forEach(m => { const isAdmin = m.role === 'admin'; html += '<div class="member"><div class="member-left"><div class="member-ava">' + (m.name||'?').charAt(0).toUpperCase() + '</div><div>' + m.name + '<small>' + m.phone + '</small></div></div><span class="badge ' + (isAdmin?'admin':'') + '">' + (isAdmin?'Umuyobozi':'Umunyamuryango') + '</span></div>'; });
   document.getElementById('memberList').innerHTML = html || '<div class="empty">Nta muntu uraboneka.</div>';
 });
 onSnapshot(collection(db, 'ikiminas', code, 'contributions'), (snap) => {
