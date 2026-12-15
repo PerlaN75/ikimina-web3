@@ -57,7 +57,6 @@ tfoot td.left{text-align:left}
 <div class="back" onclick="location.href='create-join.html?v=303'">← Garuka</div>
 <h1>IKI<span>MINA</span> • Umuyobozi</h1>
 <p id="adminInfo" style="font-size:13px;color:#666;margin-top:4px"></p>
-
 <div id="authBox">
 <div class="card">
 <h3>🔑 Injira nk'Umuyobozi</h3><br>
@@ -76,29 +75,24 @@ tfoot td.left{text-align:left}
 <div class="msg" id="c_msg"></div>
 </div>
 </div>
-
 <div id="dashBox" style="display:none">
 <div class="tabs">
 <button id="t_genzura" class="active" onclick="showTab('genzura')">Genzura</button>
 <button id="t_imisanzu" onclick="showTab('imisanzu')">Imisanzu</button>
 <button id="t_ingoboka" onclick="showTab('ingoboka')">Ingoboka</button>
 </div>
-
 <div class="card" id="panel_genzura">
 <h3>👥 Genzura Ikimina — <span id="ikiminaCode"></span></h3>
 <p style="font-size:12px;color:#888">Ha iyi Code abanyamuryango nibayibagirwa: <b id="ikiminaCode2" style="color:#0A7A42"></b></p>
 <div class="stat"><div><small>Abanyamuryango</small><b id="statMembers">0</b></div><div><small>Total Imisanzu</small><b id="statSavings">0</b></div><div><small>Atishyuwe</small><b id="statUnpaid" style="color:#C00">0</b></div></div>
 <div id="memberList" style="margin-top:10px">Turimo gukurura...</div>
-
 <h3 style="margin-top:18px">💰 Imisanzu — Excel</h3>
 <div class="tableWrap"><table><thead id="imisanzuHead"></thead><tbody id="imisanzuBody"></tbody><tfoot id="imisanzuFoot"></tfoot></table></div>
 <div class="hint">Columns = amatariki Umuyobozi yanditseho. — = Ntiyatanze.</div>
-
 <h3 style="margin-top:18px">🤝 Ingoboka — Excel (Yihariye)</h3>
 <div class="tableWrap"><table class="loan"><thead id="ingobokaHead"></thead><tbody id="ingobokaBody"></tbody><tfoot id="ingobokaFoot"></tfoot></table></div>
 <div class="hint">❌ = Atishyuwe • <span style="text-decoration:line-through;color:#0A7A42">5,000</span> = Ayishyuwe</div>
 </div>
-
 <div class="card" id="panel_imisanzu" style="display:none">
 <h3>💰 Andika Imisanzu (Ubwizigame)</h3><br>
 <label>Hitamo Umunyamuryango</label><select id="s_member"></select>
@@ -109,7 +103,6 @@ tfoot td.left{text-align:left}
 <h3 style="margin-top:16px">Imisanzu Yose</h3>
 <div id="imisanzuList"></div>
 </div>
-
 <div class="card" id="panel_ingoboka" style="display:none">
 <h3>🤝 Andika Ingoboka (Loan)</h3><br>
 <label>Hitamo Umunyamuryango</label><select id="l_member"></select>
@@ -125,7 +118,7 @@ tfoot td.left{text-align:left}
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -136,25 +129,26 @@ let members = [];
 let totalSavings = 0;
 let imisanzuEntries = [];
 let ingobokaEntries = [];
+function normPhone(p){ if(!p) return ''; let d=String(p).replace(/\D/g,''); if(d.startsWith('250')&&d.length===12) d=d.slice(3); if(d.startsWith('0')&&d.length===10) d=d.slice(1); if(d.length>9) d=d.slice(-9); return '0'+d; }
+function normKey(p){ const n=normPhone(p); return n? n.replace(/^0/,'') : ''; }
+function normMemberKey(m){ const ph=normKey(m.phone); if(ph) return 'P:'+ph; return 'N:'+String(m.name||'').trim().toLowerCase(); }
 function fmtDate(d){ if(!d) return ''; const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=d.split('-'); if(p.length===3) return Number(p[2])+' '+months[Number(p[1])-1]; return d; }
 function fmtMonth(d){ if(!d) return ''; const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=d.split('-'); if(p.length>=2) return months[Number(p[1])-1]+' '+p[0]; return d; }
 function renderExcel(){
-  // IMISANZU
   const datesS = [...new Set(imisanzuEntries.map(x=>x.date))].sort();
   let head = '<tr><th class="left">#</th><th class="left">Izina</th>'; datesS.forEach(d=> head+='<th class="date">'+fmtDate(d)+'<br><small>'+fmtMonth(d)+'</small></th>'); head+='<th class="total">TOTAL</th></tr>';
   document.getElementById('imisanzuHead').innerHTML = head;
   let body='', colTotals=datesS.map(()=>0), grand=0;
-  members.forEach((m,i)=>{ let rowTotal=0; let row='<tr><td>'+(i+1)+'</td><td class="left">'+m.name+'</td>'; datesS.forEach((d,di)=>{ const amt=imisanzuEntries.filter(x=>x.memberPhone===m.phone&&x.date===d).reduce((s,x)=>s+Number(x.amount||0),0); rowTotal+=amt; colTotals[di]+=amt; row+='<td class="'+(amt>0?'money':'zero')+'">'+(amt>0?amt.toLocaleString():'—')+'</td>'; }); grand+=rowTotal; row+='<td class="money" style="background:#FFF8DC">'+rowTotal.toLocaleString()+'</td></tr>'; body+=row; });
+  members.forEach((m,i)=>{ let rowTotal=0; let row='<tr><td>'+(i+1)+'</td><td class="left">'+m.name+'</td>'; datesS.forEach((d,di)=>{ const amt=imisanzuEntries.filter(x=>normKey(x.memberPhone)===normKey(m.phone)&&x.date===d).reduce((s,x)=>s+Number(x.amount||0),0); rowTotal+=amt; colTotals[di]+=amt; row+='<td class="'+(amt>0?'money':'zero')+'">'+(amt>0?amt.toLocaleString():'—')+'</td>'; }); grand+=rowTotal; row+='<td class="money" style="background:#FFF8DC">'+rowTotal.toLocaleString()+'</td></tr>'; body+=row; });
   document.getElementById('imisanzuBody').innerHTML = body || '<tr><td colspan="4" style="text-align:center;color:#999;padding:14px">Nta musanzu.</td></tr>';
   let foot='<tr><td colspan="2" class="left">TOTAL</td>'; colTotals.forEach(t=> foot+='<td>'+t.toLocaleString()+'</td>'); foot+='<td>'+grand.toLocaleString()+'</td></tr>';
   document.getElementById('imisanzuFoot').innerHTML = foot;
   document.getElementById('statSavings').textContent = grand.toLocaleString()+' RWF';
-  // INGOBOKA
   const datesL = [...new Set(ingobokaEntries.map(x=>x.date))].sort();
   let head2 = '<tr><th class="left">#</th><th class="left">Izina</th>'; datesL.forEach(d=> head2+='<th class="date">'+fmtDate(d)+'<br><small>'+fmtMonth(d)+'</small></th>'); head2+='<th class="total">TOTAL<br><small>Atishyuwe</small></th></tr>';
   document.getElementById('ingobokaHead').innerHTML = head2;
   let body2='', colTotals2=datesL.map(()=>0), grandUnpaid=0;
-  members.forEach((m,i)=>{ let rowUnpaid=0; let row='<tr><td>'+(i+1)+'</td><td class="left">'+m.name+'</td>'; datesL.forEach((d,di)=>{ const items=ingobokaEntries.filter(x=>x.memberPhone===m.phone&&x.date===d); const unpaid=items.filter(x=>x.status!=='paid').reduce((s,x)=>s+Number(x.amount||0),0); const paid=items.filter(x=>x.status==='paid').reduce((s,x)=>s+Number(x.amount||0),0); rowUnpaid+=unpaid; colTotals2[di]+=unpaid; let cell=''; if(unpaid>0) cell='<span style="color:#C00;font-weight:800">'+unpaid.toLocaleString()+' ❌</span>'; else if(paid>0) cell='<span style="text-decoration:line-through;color:#0A7A42;font-weight:800">'+paid.toLocaleString()+' ✓</span>'; else cell='<span style="color:#CCC">—</span>'; row+='<td>'+cell+'</td>'; }); grandUnpaid+=rowUnpaid; row+='<td style="background:#FFE8E8;font-weight:800;color:#C00">'+(rowUnpaid>0?rowUnpaid.toLocaleString():'—')+'</td></tr>'; body2+=row; });
+  members.forEach((m,i)=>{ let rowUnpaid=0; let row='<tr><td>'+(i+1)+'</td><td class="left">'+m.name+'</td>'; datesL.forEach((d,di)=>{ const items=ingobokaEntries.filter(x=>normKey(x.memberPhone)===normKey(m.phone)&&x.date===d); const unpaid=items.filter(x=>x.status!=='paid').reduce((s,x)=>s+Number(x.amount||0),0); const paid=items.filter(x=>x.status==='paid').reduce((s,x)=>s+Number(x.amount||0),0); rowUnpaid+=unpaid; colTotals2[di]+=unpaid; let cell=''; if(unpaid>0) cell='<span style="color:#C00;font-weight:800">'+unpaid.toLocaleString()+' ❌</span>'; else if(paid>0) cell='<span style="text-decoration:line-through;color:#0A7A42;font-weight:800">'+paid.toLocaleString()+' ✓</span>'; else cell='<span style="color:#CCC">—</span>'; row+='<td>'+cell+'</td>'; }); grandUnpaid+=rowUnpaid; row+='<td style="background:#FFE8E8;font-weight:800;color:#C00">'+(rowUnpaid>0?rowUnpaid.toLocaleString():'—')+'</td></tr>'; body2+=row; });
   document.getElementById('ingobokaBody').innerHTML = body2 || '<tr><td colspan="4" style="text-align:center;color:#999;padding:14px">Nta ngoboka.</td></tr>';
   let foot2='<tr><td colspan="2" class="left">TOTAL Atishyuwe</td>'; colTotals2.forEach(t=> foot2+='<td>'+t.toLocaleString()+'</td>'); foot2+='<td>'+grandUnpaid.toLocaleString()+'</td></tr>';
   document.getElementById('ingobokaFoot').innerHTML = foot2;
@@ -172,19 +166,15 @@ function showDash(){
   listenMembers(); listenImisanzu(); listenIngoboka();
 }
 if(code && user.role === 'admin'){ showDash(); }
-window.showTab = function(t){
-  ['genzura','imisanzu','ingoboka'].forEach(x=>{
-    document.getElementById('panel_'+x).style.display = x===t ? 'block':'none';
-    document.getElementById('t_'+x).classList.toggle('active', x===t);
-  });
-};
+window.showTab = function(t){ ['genzura','imisanzu','ingoboka'].forEach(x=>{ document.getElementById('panel_'+x).style.display = x===t ? 'block':'none'; document.getElementById('t_'+x).classList.toggle('active', x===t); }); };
 window.logoutAdmin = function(){ localStorage.removeItem('ikimina_code'); localStorage.removeItem('ikimina_name'); localStorage.removeItem('ikimina_user'); location.reload(); };
 window.createIkimina = async function(){
   const ikiminaName2 = document.getElementById('c_ikimina').value.trim();
   const name = document.getElementById('c_name').value.trim();
-  const phone = document.getElementById('c_phone').value.trim();
+  const phoneRaw = document.getElementById('c_phone').value.trim();
+  const phone = normPhone(phoneRaw);
   const msg = document.getElementById('c_msg');
-  if(!ikiminaName2 || !name || !phone){ msg.textContent='Uzuza byose.'; return; }
+  if(!ikiminaName2 || !name || !phone || phone.length!==10){ msg.textContent='Uzuza byose, Telefone yuzuye 10 digits.'; return; }
   msg.textContent='Turimo gushinga...';
   try{
     let newCode='';
@@ -202,7 +192,8 @@ window.createIkimina = async function(){
 window.loginAdmin = async function(){
   const c = document.getElementById('a_code').value.trim();
   const name = document.getElementById('a_name').value.trim();
-  const phone = document.getElementById('a_phone').value.trim();
+  const phoneRaw = document.getElementById('a_phone').value.trim();
+  const phone = normPhone(phoneRaw);
   const msg = document.getElementById('a_msg');
   if(!c || !name || !phone){ msg.textContent='Uzuza byose (Code, Izina, Telefone).'; return; }
   msg.textContent='Turimo kwinjira...';
@@ -213,27 +204,26 @@ window.loginAdmin = async function(){
     const direct = await getDoc(doc(db,'ikiminas',c,'members',phone));
     if(direct.exists()) found=direct.data();
     if(!found){
-      const q = query(collection(db,'ikiminas',c,'members'), where('phone','==',phone));
-      const qs = await getDocs(q);
-      qs.forEach(d=>{ const m=d.data(); if(m.role==='admin') found=m; else if(!found) found=m; });
+      const all = await getDocs(collection(db,'ikiminas',c,'members'));
+      all.forEach(d=>{ const m=d.data(); if(normKey(m.phone)===normKey(phone)){ if(m.role==='admin') found=m; else if(!found) found=m; } });
     }
     if(!found){ msg.textContent='Telefone ntiyabonetse muri iki Ikimina.'; return; }
     if(found.role!=='admin'){ msg.textContent='Uyu si Umuyobozi w\'iki Ikimina.'; return; }
     localStorage.setItem('ikimina_code', c); localStorage.setItem('ikimina_name', snap.data().name);
-    localStorage.setItem('ikimina_user', JSON.stringify({name:found.name, phone, role:'admin'}));
-    code=c; user={name:found.name, phone, role:'admin'}; ikiminaName=snap.data().name; showDash();
+    localStorage.setItem('ikimina_user', JSON.stringify({name:found.name, phone: normPhone(found.phone), role:'admin'}));
+    code=c; user={name:found.name, phone: normPhone(found.phone), role:'admin'}; ikiminaName=snap.data().name; showDash();
   }catch(e){ msg.textContent=e.message; }
 };
 function listenMembers(){
   onSnapshot(collection(db,'ikiminas',code,'members'), snap=>{
-    const byPhone = new Map();
-    snap.forEach(d=>{ const m=d.data(); const k=(m.phone||'').trim()||m.name; if(!byPhone.has(k)||m.role==='admin') byPhone.set(k,m); });
-    members=[...byPhone.values()].sort((a,b)=> (b.role==='admin'?1:0)-(a.role==='admin'?1:0) || a.name.localeCompare(b.name));
+    const byKey = new Map();
+    snap.forEach(d=>{ const m=d.data(); const k=normMemberKey(m); if(!byKey.has(k)||m.role==='admin') byKey.set(k,m); });
+    members=[...byKey.values()].sort((a,b)=> (b.role==='admin'?1:0)-(a.role==='admin'?1:0) || a.name.localeCompare(b.name));
     document.getElementById('statMembers').textContent = members.length;
     let html='';
-    members.forEach(m=>{ html+='<div class="row"><div><b>'+m.name+'</b><br><small>'+m.phone+' • '+(m.role==='admin'?'Umuyobozi':'Umunyamuryango')+'</small></div><span class="badge paid">Code: '+code+'</span></div>'; });
+    members.forEach(m=>{ html+='<div class="row"><div><b>'+m.name+'</b><br><small>'+normPhone(m.phone)+' • '+(m.role==='admin'?'Umuyobozi':'Umunyamuryango')+'</small></div><span class="badge paid">Code: '+code+'</span></div>'; });
     document.getElementById('memberList').innerHTML = html || 'Nta muntu.';
-    const opts = members.map(m=>'<option value="'+m.phone+'">'+m.name+' — '+m.phone+'</option>').join('');
+    const opts = members.map(m=>'<option value="'+normPhone(m.phone)+'">'+m.name+' — '+normPhone(m.phone)+'</option>').join('');
     document.getElementById('s_member').innerHTML = opts;
     document.getElementById('l_member').innerHTML = opts;
     renderExcel();
@@ -260,22 +250,24 @@ function listenIngoboka(){
   });
 }
 window.addImisanzu = async function(){
-  const phone = document.getElementById('s_member').value;
+  const phoneRaw = document.getElementById('s_member').value;
+  const phone = normPhone(phoneRaw);
   const date = document.getElementById('s_date').value;
   const amount = Number(document.getElementById('s_amount').value);
   const msg = document.getElementById('s_msg');
   if(!phone || !date || !amount){ msg.textContent='Uzuza byose.'; return; }
-  const m = members.find(x=>x.phone===phone);
+  const m = members.find(x=>normKey(x.phone)===normKey(phone));
   await addDoc(collection(db,'ikiminas',code,'imisanzu'), { memberPhone:phone, memberName:m?m.name:'', date, amount, createdAt:serverTimestamp() });
   msg.textContent='Umusanzu wanditswe.'; document.getElementById('s_amount').value='';
 };
 window.addIngoboka = async function(){
-  const phone = document.getElementById('l_member').value;
+  const phoneRaw = document.getElementById('l_member').value;
+  const phone = normPhone(phoneRaw);
   const date = document.getElementById('l_date').value;
   const amount = Number(document.getElementById('l_amount').value);
   const msg = document.getElementById('l_msg');
   if(!phone || !date || !amount){ msg.textContent='Uzuza byose.'; return; }
-  const m = members.find(x=>x.phone===phone);
+  const m = members.find(x=>normKey(x.phone)===normKey(phone));
   await addDoc(collection(db,'ikiminas',code,'ingoboka'), { memberPhone:phone, memberName:m?m.name:'', date, amount, status:'unpaid', createdAt:serverTimestamp() });
   msg.textContent='Ingoboka yanditswe.'; document.getElementById('l_amount').value='';
 };
