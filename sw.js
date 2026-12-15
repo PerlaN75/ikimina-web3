@@ -1,4 +1,4 @@
-const CACHE = 'ikimina-v303';
+const CACHE = 'ikimina-v304';
 const FILES = [
   'index.html',
   'create-join.html',
@@ -6,10 +6,10 @@ const FILES = [
   'umuyobozi.html',
   'home.html',
   'manifest.json',
-  'ikimina.jpg?v=302',
-  'icon-192.png?v=302',
-  'icon-512.png?v=302',
-  'agaseke.jpg?v=302'
+  'ikimina.jpg?v=304',
+  'icon-192.png?v=304',
+  'icon-512.png?v=304',
+  'agaseke.jpg?v=304'
 ];
 
 self.addEventListener('install', e => {
