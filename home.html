@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IKIMINA - Home</title>
-<link rel="manifest" href="manifest.json?v=302">
+<link rel="manifest" href="manifest.json?v=303">
 <meta name="theme-color" content="#0A7A42">
-<link rel="icon" href="ikimina.jpg?v=302">
-<link rel="apple-touch-icon" href="icon-192.png?v=302">
+<link rel="icon" href="ikimina.jpg?v=303">
+<link rel="apple-touch-icon" href="icon-192.png?v=303">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
@@ -91,7 +91,8 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
 </div>
 
 <div class="card bottom-btns">
-  <button class="btn outline small" onclick="goToCreateJoin()">Shinga / Injira</button>
+  <button id="adminBtn" class="btn outline small" style="display:none;border-color:#D4AF37;color:#7A5A00" onclick="location.href='umuyobozi.html?v=303'">👑 Umuyobozi Dashboard</button>
+  <button class="btn outline small" style="margin-top:12px" onclick="goToCreateJoin()">Shinga / Injira</button>
   <button class="btn outline small" style="margin-top:12px;border-color:#C00;color:#C00" onclick="logoutIkimina()">Sohoka mu Ikimina</button>
 </div>
 
@@ -112,22 +113,22 @@ const db = getFirestore(app);
 const code = localStorage.getItem('ikimina_code');
 const name = localStorage.getItem('ikimina_name') || 'IKIMINA';
 const user = JSON.parse(localStorage.getItem('ikimina_user') || '{}');
-if(!code){ window.location.href = 'create-join.html?v=302'; }
+if(!code){ window.location.href = 'create-join.html?v=303'; }
 document.getElementById('ikiminaName').textContent = name;
 document.getElementById('codeText').textContent = code;
 document.getElementById('codeText2').textContent = code;
 document.getElementById('avatarLetter').textContent = (user.name || 'I').charAt(0).toUpperCase();
 document.getElementById('userLine').textContent = 'Murakaza neza, ' + (user.name || '') + ' • ' + (user.role === 'admin' ? 'Umuyobozi' : 'Umunyamuryango');
-window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=302'; };
+if(user.role === 'admin'){ document.getElementById('adminBtn').style.display = 'block'; }
+window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=303'; };
 window.logoutIkimina = function(){
   if(confirm('Urashaka gusohoka muri ' + name + '? Uzongera kwinjira ukoresheje Code.')){
     localStorage.removeItem('ikimina_code');
     localStorage.removeItem('ikimina_name');
     localStorage.removeItem('ikimina_user');
-    window.location.href = 'create-join.html?v=302';
+    window.location.href = 'create-join.html?v=303';
   }
 };
-// Abanyamuryango — deduped by phone
 onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
   const byPhone = new Map();
   snap.forEach(d => {
@@ -141,13 +142,11 @@ onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
   unique.forEach(m => { const isAdmin = m.role === 'admin'; html += '<div class="member"><div class="member-left"><div class="member-ava">' + (m.name||'?').charAt(0).toUpperCase() + '</div><div>' + m.name + '<small>' + m.phone + '</small></div></div><span class="badge ' + (isAdmin?'admin':'') + '">' + (isAdmin?'Umuyobozi':'Umunyamuryango') + '</span></div>'; });
   document.getElementById('memberList').innerHTML = html || '<div class="empty">Nta muntu uraboneka.</div>';
 });
-// Total Saved — from imisanzu (written by Umuyobozi)
 onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
   let total = 0;
   snap.forEach(d => total += Number(d.data().amount || 0));
   document.getElementById('totalSaved').textContent = total.toLocaleString();
 });
-// Imisanzu Yanjye — only mine
 onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
   let total = 0, html = '';
   snap.forEach(d => {
@@ -160,7 +159,6 @@ onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
   document.getElementById('mySavings').textContent = total.toLocaleString();
   document.getElementById('mySavingsList').innerHTML = html || '<div class="empty">Nta musanzu wanditswe.</div>';
 });
-// Ingoboka Yanjye — only mine
 onSnapshot(collection(db, 'ikiminas', code, 'ingoboka'), (snap) => {
   let html = '';
   snap.forEach(d => {
@@ -172,7 +170,7 @@ onSnapshot(collection(db, 'ikiminas', code, 'ingoboka'), (snap) => {
   });
   document.getElementById('myLoansList').innerHTML = html || '<div class="empty">Nta ngoboka.</div>';
 });
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=302'); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=303'); }
 </script>
 </body>
 </html>
