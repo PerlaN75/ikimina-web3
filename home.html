@@ -41,6 +41,12 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
 .member-left small{display:block;color:#888;font-size:11px}
 .badge{background:#E8F5ED;color:#0A7A42;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
 .badge.admin{background:#FFF3C4;color:#7A5A00}
+.badge.paid{background:#E8F5ED;color:#0A7A42}
+.badge.unpaid{background:#FFE8E8;color:#C00}
+.saving-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F0F0F0;font-size:13px}
+.saving-row:last-child{border:none}
+.loan-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F0F0F0;font-size:13px;gap:8px}
+.loan-row:last-child{border:none}
 .empty{text-align:center;color:#999;font-size:13px;padding:14px 0}
 .bottom-btns{background:transparent;box-shadow:none;text-align:center}
 </style>
@@ -64,15 +70,31 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
   </div>
   <div style="height:14px"></div>
 </div>
+
 <div class="codeBox"><span>Code y'Ikimina: <b id="codeText">-</b></span></div>
+
 <div class="card">
   <h3>👥 Abanyamuryango</h3>
   <div id="memberList">Turimo gukurura...</div>
 </div>
+
+<div class="card">
+  <h3>💰 Imisanzu Yanjye</h3>
+  <div><b style="font-size:22px;color:#0A7A42"><span id="mySavings">0</span> RWF</b></div>
+  <div style="font-size:12px;color:#888;margin-top:2px">Yanditswe n'Umuyobozi</div>
+  <div id="mySavingsList" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+  <h3>🤝 Ingoboka Yanjye</h3>
+  <div id="myLoansList">Turimo gukurura...</div>
+</div>
+
 <div class="card bottom-btns">
   <button class="btn outline small" onclick="goToCreateJoin()">Shinga / Injira</button>
   <button class="btn outline small" style="margin-top:12px;border-color:#C00;color:#C00" onclick="logoutIkimina()">Sohoka mu Ikimina</button>
 </div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -105,6 +127,7 @@ window.logoutIkimina = function(){
     window.location.href = 'create-join.html?v=302';
   }
 };
+// Abanyamuryango — deduped by phone
 onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
   const byPhone = new Map();
   snap.forEach(d => {
@@ -118,10 +141,36 @@ onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
   unique.forEach(m => { const isAdmin = m.role === 'admin'; html += '<div class="member"><div class="member-left"><div class="member-ava">' + (m.name||'?').charAt(0).toUpperCase() + '</div><div>' + m.name + '<small>' + m.phone + '</small></div></div><span class="badge ' + (isAdmin?'admin':'') + '">' + (isAdmin?'Umuyobozi':'Umunyamuryango') + '</span></div>'; });
   document.getElementById('memberList').innerHTML = html || '<div class="empty">Nta muntu uraboneka.</div>';
 });
-onSnapshot(collection(db, 'ikiminas', code, 'contributions'), (snap) => {
+// Total Saved — from imisanzu (written by Umuyobozi)
+onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
   let total = 0;
   snap.forEach(d => total += Number(d.data().amount || 0));
   document.getElementById('totalSaved').textContent = total.toLocaleString();
+});
+// Imisanzu Yanjye — only mine
+onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
+  let total = 0, html = '';
+  snap.forEach(d => {
+    const x = d.data();
+    if(x.memberPhone === user.phone){
+      total += Number(x.amount || 0);
+      html += '<div class="saving-row"><span>' + x.date + '</span><b>' + Number(x.amount).toLocaleString() + ' RWF</b></div>';
+    }
+  });
+  document.getElementById('mySavings').textContent = total.toLocaleString();
+  document.getElementById('mySavingsList').innerHTML = html || '<div class="empty">Nta musanzu wanditswe.</div>';
+});
+// Ingoboka Yanjye — only mine
+onSnapshot(collection(db, 'ikiminas', code, 'ingoboka'), (snap) => {
+  let html = '';
+  snap.forEach(d => {
+    const x = d.data();
+    if(x.memberPhone === user.phone){
+      const paid = x.status === 'paid';
+      html += '<div class="loan-row"><span>' + x.date + ' • ' + Number(x.amount).toLocaleString() + ' RWF</span><span class="badge ' + (paid ? 'paid' : 'unpaid') + '">' + (paid ? 'Ayishyuwe' : 'Atishyuwe') + '</span></div>';
+    }
+  });
+  document.getElementById('myLoansList').innerHTML = html || '<div class="empty">Nta ngoboka.</div>';
 });
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=302'); }
 </script>
