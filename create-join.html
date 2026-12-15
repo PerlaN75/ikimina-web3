@@ -2,137 +2,41 @@
 <html lang="rw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>IKIMINA - Shinga / Injira</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IKIMINA - Hitamo</title>
 <link rel="manifest" href="manifest.json?v=302">
 <meta name="theme-color" content="#0A7A42">
-<link rel="icon" href="icon-192.png?v=302">
-<link rel="apple-touch-icon" href="icon-192.png?v=302">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:#EAF5ED;min-height:100vh;padding:18px 16px 30px}
+body{background:#EAF5ED;min-height:100vh;padding:18px 16px}
 .wrap{max-width:430px;margin:0 auto}
 .back{color:#0A7A42;font-weight:800;font-size:14px;cursor:pointer}
-h1{font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#0A7A42;margin-top:12px;letter-spacing:2px;font-weight:900}
+h1{font-family:Georgia,serif;font-size:26px;color:#0A7A42;margin-top:12px;letter-spacing:2px}
 h1 span{color:#D4AF37}
-p.sub{font-size:13px;color:#666;margin-top:4px;line-height:1.5}
-.tabs{display:flex;background:#fff;border-radius:14px;padding:5px;margin-top:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.tabs button{flex:1;padding:12px;border:none;background:transparent;border-radius:10px;font-weight:900;font-size:15px;color:#666;cursor:pointer}
-.tabs button.active{background:#0A7A42;color:#fff}
-.card{background:#fff;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
-.card h3{font-size:16px;margin-bottom:12px;color:#0A7A42}
-label{font-size:12px;font-weight:700;color:#666;display:block;margin-bottom:5px}
-input{width:100%;padding:13px;border:2px solid #E5E5E5;border-radius:12px;font-size:15px;margin-bottom:12px;outline:none;background:#FBFBFB}
-input:focus{border-color:#0A7A42}
-.btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer}
+p.sub{font-size:13px;color:#666;margin-top:4px}
+.card{background:#fff;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 4px 14px rgba(0,0,0,.06);cursor:pointer}
+.card h3{color:#0A7A42;font-size:18px}
+.card p{font-size:13px;color:#666;margin-top:6px;line-height:1.5}
+.card.gold{border:2px solid #D4AF37}
+.btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:12px}
 .btn.gold{background:#D4AF37;color:#0A3D1F}
-.btn:active{transform:scale(.98)}
-.msg{text-align:center;font-size:13px;font-weight:700;color:#0A7A42;margin-top:10px;min-height:18px}
-.hint{font-size:12px;color:#888;text-align:center;margin-top:10px;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="back" onclick="goBack()">← Garuka</div>
-  <h1>IKI<span>MINA</span></h1>
-  <p class="sub">Shinga Ikimina gishya, cyangwa injira mu gisanzwe ukoresheje Code.</p>
-  <div class="tabs">
-    <button id="tabCreate" class="active" onclick="showTab('create')">Shinga</button>
-    <button id="tabJoin" onclick="showTab('join')">Injira</button>
-  </div>
-  <div class="card" id="panelCreate">
-    <h3>✨ Shinga Ikimina Gishya</h3>
-    <label>Izina ry'Ikimina</label>
-    <input id="c_ikimina" placeholder="E.g. Ikimina Twiyubake">
-    <label>Izina ryawe (Umuyobozi)</label>
-    <input id="c_name" placeholder="Amazina yawe">
-    <label>Telefone</label>
-    <input id="c_phone" placeholder="07XX XXX XXX" inputmode="tel">
-    <button class="btn" onclick="createIkimina()">Shinga Ikimina →</button>
-    <div class="msg" id="c_msg"></div>
-  </div>
-  <div class="card" id="panelJoin" style="display:none">
-    <h3>🔑 Injira mu Ikimina</h3>
-    <label>Code y'Ikimina</label>
-    <input id="j_code" placeholder="E.g. 123456" inputmode="numeric">
-    <label>Izina ryawe</label>
-    <input id="j_name" placeholder="Amazina yawe">
-    <label>Telefone</label>
-    <input id="j_phone" placeholder="07XX XXX XXX" inputmode="tel">
-    <button class="btn gold" onclick="joinIkimina()">Injira →</button>
-    <div class="msg" id="j_msg"></div>
-  </div>
-  <div class="hint">Code ihabwa Umuyobozi nyuma yo gushinga.<br>Ha iyo Code ku bandi bakinjira.</div>
+<div class="back" onclick="location.href='index.html?v=302'">← Garuka</div>
+<h1>IKI<span>MINA</span></h1>
+<p class="sub">Hitamo uko winjira:</p>
+<div class="card" onclick="location.href='injira.html?v=302'">
+<h3>🔑 Injira — Umunyamuryango</h3>
+<p>Kwiyandikisha bwa mbere, cyangwa kwinjira niba waranditswe. Ukeneye: Code, Izina, Telefone.</p>
+<button class="btn">Injira →</button>
 </div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978",
-  authDomain: "ikimina-web3.firebaseapp.com",
-  projectId: "ikimina-web3",
-  storageBucket: "ikimina-web3.firebasestorage.app",
-  messagingSenderId: "273350291130",
-  appId: "1:273350291130:web:2e4e28fc72bd2562c85c83",
-  measurementId: "G-N9ECRRELB2"
-};
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-window.goBack = function(){
-  if(localStorage.getItem('ikimina_code')){
-    window.location.href = 'home.html?v=302';
-  } else {
-    window.location.href = 'index.html?v=302';
-  }
-};
-window.showTab = function(t){
-  document.getElementById('tabCreate').classList.toggle('active', t==='create');
-  document.getElementById('tabJoin').classList.toggle('active', t==='join');
-  document.getElementById('panelCreate').style.display = t==='create' ? 'block' : 'none';
-  document.getElementById('panelJoin').style.display = t==='join' ? 'block' : 'none';
-};
-function saveAndGo(code, ikiminaName, user){
-  localStorage.setItem('ikimina_code', code);
-  localStorage.setItem('ikimina_name', ikiminaName);
-  localStorage.setItem('ikimina_user', JSON.stringify(user));
-  window.location.href = 'home.html?v=302';
-}
-window.createIkimina = async function(){
-  const ikiminaName = document.getElementById('c_ikimina').value.trim();
-  const name = document.getElementById('c_name').value.trim();
-  const phone = document.getElementById('c_phone').value.trim();
-  const msg = document.getElementById('c_msg');
-  if(!ikiminaName || !name || !phone){ msg.textContent = 'Uzuza ibisabwa byose.'; return; }
-  msg.textContent = 'Turimo gushinga...';
-  const code = String(Math.floor(100000 + Math.random()*900000));
-  try{
-    await setDoc(doc(db, 'ikiminas', code), { name: ikiminaName, code, createdAt: serverTimestamp(), createdBy: name });
-    await setDoc(doc(db, 'ikiminas', code, 'members', phone), { name, phone, role: 'admin', createdAt: serverTimestamp() });
-    saveAndGo(code, ikiminaName, { name, phone, role: 'admin' });
-  }catch(e){ msg.textContent = e.message; }
-};
-window.joinIkimina = async function(){
-  const code = document.getElementById('j_code').value.trim();
-  const name = document.getElementById('j_name').value.trim();
-  const phone = document.getElementById('j_phone').value.trim();
-  const msg = document.getElementById('j_msg');
-  if(!code || !name || !phone){ msg.textContent = 'Uzuza ibisabwa byose.'; return; }
-  msg.textContent = 'Turimo kwinjira...';
-  try{
-    const snap = await getDoc(doc(db, 'ikiminas', code));
-    if(!snap.exists()){ msg.textContent = 'Code ntiyabonetse. Reba neza.'; return; }
-    const memberSnap = await getDoc(doc(db, 'ikiminas', code, 'members', phone));
-    if(memberSnap.exists()){
-      const old = memberSnap.data();
-      msg.textContent = 'Murakaza neza ' + old.name + '! Turimo kwinjira...';
-      saveAndGo(code, snap.data().name, { name: old.name, phone, role: old.role });
-      return;
-    }
-    await setDoc(doc(db, 'ikiminas', code, 'members', phone), { name, phone, role: 'member', createdAt: serverTimestamp() });
-    saveAndGo(code, snap.data().name, { name, phone, role: 'member' });
-  }catch(e){ msg.textContent = e.message; }
-};
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=302'); }
-</script>
+<div class="card gold" onclick="location.href='umuyobozi.html?v=302'">
+<h3>👑 Umuyobozi</h3>
+<p>Shinga Ikimina, Genzura Ikimina, Andika Imisanzu, Andika Ingoboka.</p>
+<button class="btn gold">Umuyobozi →</button>
+</div>
+</div>
 </body>
 </html>
