@@ -36,28 +36,48 @@ input{width:100%;padding:13px;border:2px solid #E5E5E5;border-radius:12px;font-s
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+function normPhone(p){
+  if(!p) return '';
+  let d = String(p).replace(/\D/g,'');
+  if(d.startsWith('250') && d.length===12) d = d.slice(3);
+  if(d.startsWith('0') && d.length===10) d = d.slice(1);
+  if(d.length>9) d = d.slice(-9);
+  return '0' + d;
+}
+function normKey(p){ const n = normPhone(p); return n ? n.replace(/^0/,'') : ''; }
 window.joinIkimina = async function(){
   const code = document.getElementById('j_code').value.trim();
   const name = document.getElementById('j_name').value.trim();
-  const phone = document.getElementById('j_phone').value.trim();
+  const phoneRaw = document.getElementById('j_phone').value.trim();
+  const phone = normPhone(phoneRaw);
   const msg = document.getElementById('j_msg');
-  if(!code || !name || !phone){ msg.textContent = 'Uzuza ibisabwa byose (Code, Izina, Telefone).'; return; }
+  if(!code || !name || !phone || phone.length!==10){ msg.textContent = 'Uzuza ibisabwa byose (Code, Izina, Telefone yuzuye 10 digits).'; return; }
   msg.textContent = 'Turimo kwinjira...';
   try{
     const snap = await getDoc(doc(db, 'ikiminas', code));
     if(!snap.exists()){ msg.textContent = 'Code ntiyabonetse.'; return; }
-    const mSnap = await getDoc(doc(db, 'ikiminas', code, 'members', phone));
-    if(mSnap.exists()){
-      const old = mSnap.data();
+    // Find existing member by NORMALIZED phone — works for old formats too
+    let found = null;
+    const direct = await getDoc(doc(db, 'ikiminas', code, 'members', phone));
+    if(direct.exists()) found = direct.data();
+    if(!found){
+      const all = await getDocs(collection(db, 'ikiminas', code, 'members'));
+      all.forEach(d=>{
+        const m = d.data();
+        if(normKey(m.phone) === normKey(phone)) found = m;
+      });
+    }
+    if(found){
       localStorage.setItem('ikimina_code', code);
       localStorage.setItem('ikimina_name', snap.data().name);
-      localStorage.setItem('ikimina_user', JSON.stringify({ name: old.name, phone, role: old.role }));
+      localStorage.setItem('ikimina_user', JSON.stringify({ name: found.name, phone: normPhone(found.phone), role: found.role }));
       window.location.href = 'home.html?v=303'; return;
     }
+    // New member — save NORMALIZED phone
     await setDoc(doc(db, 'ikiminas', code, 'members', phone), { name, phone, role: 'member', createdAt: serverTimestamp() });
     localStorage.setItem('ikimina_code', code);
     localStorage.setItem('ikimina_name', snap.data().name);
