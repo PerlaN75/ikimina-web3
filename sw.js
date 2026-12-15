@@ -1,7 +1,9 @@
-const CACHE = 'ikimina-v302';
+const CACHE = 'ikimina-v303';
 const FILES = [
   'index.html',
   'create-join.html',
+  'injira.html',
+  'umuyobozi.html',
   'home.html',
   'manifest.json',
   'ikimina.jpg?v=302',
