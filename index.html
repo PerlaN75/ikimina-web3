@@ -13,23 +13,46 @@
 body{background:#0A7A42;min-height:100vh;display:flex;justify-content:center}
 .app{width:100%;max-width:430px;min-height:100vh;background:linear-gradient(180deg,#0A7A42 0%,#065A30 60%,#04401F 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px 34px;text-align:center;color:#fff;position:relative;overflow:hidden}
 .app::before{content:"";position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(212,175,55,.4),transparent 70%);border-radius:50%}
-.star{font-size:88px;line-height:1;background:linear-gradient(180deg,#FFE97A,#D4AF37 60%,#9A7B00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35));position:relative;z-index:2}
-h1{font-size:44px;letter-spacing:3px;color:#fff;margin-top:10px;position:relative;z-index:2}
+.star-wrap{position:relative;z-index:2;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+h1{font-size:44px;letter-spacing:3px;color:#fff;margin-top:14px;position:relative;z-index:2}
 h1 span{color:#D4AF37}
 .sub{font-size:16px;line-height:1.5;margin-top:12px;position:relative;z-index:2}
 .sub b{color:#FFE97A}
 .card{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.6);border-radius:18px;padding:16px 16px 16px 18px;margin-top:22px;width:100%;position:relative;z-index:2;text-align:left}
 .card p{font-size:14px;line-height:1.9}
-.btn{width:100%;background:#D4AF37;color:#0A3D1F;border:none;padding:16px;border-radius:14px;font-weight:900;font-size:18px;margin-top:20px;cursor:pointer;position:relative;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.btn{width:60%;display:block;margin:20px auto 0;background:#D4AF37;color:#0A3D1F;border:none;padding:16px 10px;border-radius:14px;font-weight:900;font-size:18px;cursor:pointer;position:relative;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .btn:active{transform:scale(.98)}
-.btn2{width:100%;background:transparent;color:#fff;border:2px solid #fff;padding:14px;border-radius:14px;font-weight:800;font-size:16px;margin-top:10px;cursor:pointer;position:relative;z-index:2}
+.btn2{width:60%;display:block;margin:10px auto 0;background:transparent;color:#fff;border:2px solid #fff;padding:14px 10px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;position:relative;z-index:2}
 .small{font-size:12px;opacity:.85;margin-top:14px;line-height:1.6;position:relative;z-index:2}
 .small b{color:#FFE97A}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="star">✦</div>
+  <div class="star-wrap">
+    <!-- 8-POINT STAR: 4 TALL + 4 SHORT -->
+    <svg width="145" height="145" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFE97A"/>
+          <stop offset="55%" stop-color="#D4AF37"/>
+          <stop offset="100%" stop-color="#9A7B00"/>
+        </linearGradient>
+      </defs>
+      <!-- 4 TALL points: Top, Right, Bottom, Left -->
+      <!-- 4 SHORT points: diagonals -->
+      <path fill="url(#gold)" d="
+        M100,4
+        L112,58 L152,38
+        L126,74 L196,100
+        L126,126 L152,162
+        L112,142 L100,196
+        L88,142 L48,162
+        L74,126 L4,100
+        L74,74 L48,38
+        L88,58 Z"/>
+    </svg>
+  </div>
   <h1>IKI<span>MINA</span></h1>
   <div class="sub"><b>Izigamire wiyubakira Ejo Hawe Heza</b></div>
   <div class="card"><p>
@@ -39,7 +62,7 @@ h1 span{color:#D4AF37}
     . Reba uko andi bizigama wizigamire kubarusha
   </p></div>
   <button class="btn" id="installBtn" onclick="doInstall()">📲 Install App</button>
-  <button class="btn2" onclick="enterApp()">Fungura App →</button>
+  <button class="btn2" onclick="enterApp()">Open App →</button>
   <div class="small"><b>Secured - Faster - Reliable</b><br>Kigali - Rwanda V.302</div>
 </div>
 <script>
