@@ -62,11 +62,11 @@ input:focus{border-color:#0A7A42}
     <button class="btn gold" onclick="joinIkimina()">Injira →</button>
     <div class="msg" id="j_msg"></div>
   </div>
-  <div class="hint">Code ihabwa Umuyobozi nyuma yo gushinga.<br>Sangiza iyo Code ku bandi bakinjira.</div>
+  <div class="hint">Code ihabwa Umuyobozi nyuma yo gushinga.<br>Ha iyo Code ku bandi bakinjira.</div>
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978",
   authDomain: "ikimina-web3.firebaseapp.com",
@@ -107,7 +107,7 @@ window.createIkimina = async function(){
   const code = String(Math.floor(100000 + Math.random()*900000));
   try{
     await setDoc(doc(db, 'ikiminas', code), { name: ikiminaName, code, createdAt: serverTimestamp(), createdBy: name });
-    await addDoc(collection(db, 'ikiminas', code, 'members'), { name, phone, role: 'admin', createdAt: serverTimestamp() });
+    await setDoc(doc(db, 'ikiminas', code, 'members', phone), { name, phone, role: 'admin', createdAt: serverTimestamp() });
     saveAndGo(code, ikiminaName, { name, phone, role: 'admin' });
   }catch(e){ msg.textContent = e.message; }
 };
@@ -121,7 +121,14 @@ window.joinIkimina = async function(){
   try{
     const snap = await getDoc(doc(db, 'ikiminas', code));
     if(!snap.exists()){ msg.textContent = 'Code ntiyabonetse. Reba neza.'; return; }
-    await addDoc(collection(db, 'ikiminas', code, 'members'), { name, phone, role: 'member', createdAt: serverTimestamp() });
+    const memberSnap = await getDoc(doc(db, 'ikiminas', code, 'members', phone));
+    if(memberSnap.exists()){
+      const old = memberSnap.data();
+      msg.textContent = 'Murakaza neza ' + old.name + '! Turimo kwinjira...';
+      saveAndGo(code, snap.data().name, { name: old.name, phone, role: old.role });
+      return;
+    }
+    await setDoc(doc(db, 'ikiminas', code, 'members', phone), { name, phone, role: 'member', createdAt: serverTimestamp() });
     saveAndGo(code, snap.data().name, { name, phone, role: 'member' });
   }catch(e){ msg.textContent = e.message; }
 };
