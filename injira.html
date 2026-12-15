@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IKIMINA - Injira</title>
+<link rel="manifest" href="manifest.json?v=302">
+<meta name="theme-color" content="#0A7A42">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#EAF5ED;min-height:100vh;padding:18px 16px}
+.wrap{max-width:430px;margin:0 auto}
+.back{color:#0A7A42;font-weight:800;font-size:14px;cursor:pointer}
+h1{font-family:Georgia,serif;font-size:26px;color:#0A7A42;margin-top:12px}
+h1 span{color:#D4AF37}
+.card{background:#fff;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+label{font-size:12px;font-weight:700;color:#666;display:block;margin-bottom:5px}
+input{width:100%;padding:13px;border:2px solid #E5E5E5;border-radius:12px;font-size:15px;margin-bottom:12px;outline:none;background:#FBFBFB}
+.btn{width:100%;background:#D4AF37;color:#0A3D1F;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px}
+.msg{text-align:center;font-size:13px;font-weight:700;color:#0A7A42;margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="back" onclick="location.href='create-join.html?v=302'">← Garuka</div>
+<h1>IKI<span>MINA</span></h1>
+<div class="card">
+<h3>🔑 Injira mu Ikimina</h3><br>
+<label>Code y'Ikimina *</label><input id="j_code" placeholder="E.g. 123456" inputmode="numeric">
+<label>Izina ryawe *</label><input id="j_name" placeholder="Amazina yawe">
+<label>Telefone *</label><input id="j_phone" placeholder="07XX XXX XXX" inputmode="tel">
+<button class="btn" onclick="joinIkimina()">Injira →</button>
+<div class="msg" id="j_msg"></div>
+<p style="font-size:12px;color:#888;text-align:center;margin-top:10px">Niba uri mushya, uriyandikisha. Niba waranditswe, urinjira gusa — ntuzongera kwiyandikisha.</p>
+</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window.joinIkimina = async function(){
+  const code = document.getElementById('j_code').value.trim();
+  const name = document.getElementById('j_name').value.trim();
+  const phone = document.getElementById('j_phone').value.trim();
+  const msg = document.getElementById('j_msg');
+  if(!code || !name || !phone){ msg.textContent = 'Uzuza ibisabwa byose (Code, Izina, Telefone).'; return; }
+  msg.textContent = 'Turimo kwinjira...';
+  try{
+    const snap = await getDoc(doc(db, 'ikiminas', code));
+    if(!snap.exists()){ msg.textContent = 'Code ntiyabonetse.'; return; }
+    const mSnap = await getDoc(doc(db, 'ikiminas', code, 'members', phone));
+    if(mSnap.exists()){
+      const old = mSnap.data();
+      localStorage.setItem('ikimina_code', code);
+      localStorage.setItem('ikimina_name', snap.data().name);
+      localStorage.setItem('ikimina_user', JSON.stringify({ name: old.name, phone, role: old.role }));
+      window.location.href = 'home.html?v=302'; return;
+    }
+    await setDoc(doc(db, 'ikiminas', code, 'members', phone), { name, phone, role: 'member', createdAt: serverTimestamp() });
+    localStorage.setItem('ikimina_code', code);
+    localStorage.setItem('ikimina_name', snap.data().name);
+    localStorage.setItem('ikimina_user', JSON.stringify({ name, phone, role: 'member' }));
+    window.location.href = 'home.html?v=302';
+  }catch(e){ msg.textContent = e.message; }
+};
+</script>
+</body>
+</html>
