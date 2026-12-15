@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IKIMINA - Umuyobozi</title>
-<link rel="manifest" href="manifest.json?v=302">
+<link rel="manifest" href="manifest.json?v=303">
 <meta name="theme-color" content="#0A7A42">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -27,16 +27,20 @@ input,select{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px
 .badge.paid{background:#E8F5ED;color:#0A7A42}
 .badge.unpaid{background:#FFE8E8;color:#C00}
 .smallbtn{padding:6px 10px;border:none;border-radius:8px;font-weight:800;font-size:12px;background:#0A7A42;color:#fff}
+.delbtn{padding:6px 10px;border:none;border-radius:8px;font-weight:800;font-size:12px;background:#FFE8E8;color:#C00;margin-left:6px}
 .msg{text-align:center;font-size:13px;font-weight:700;color:#0A7A42;margin-top:8px;min-height:18px}
+.stat{display:flex;gap:10px;margin-top:10px}
+.stat div{flex:1;background:#F2F8F3;border-radius:12px;padding:10px;text-align:center}
+.stat small{display:block;font-size:11px;color:#666}
+.stat b{font-size:16px;color:#0A7A42}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="back" onclick="location.href='create-join.html?v=302'">← Garuka</div>
+<div class="back" onclick="location.href='create-join.html?v=303'">← Garuka</div>
 <h1>IKI<span>MINA</span> • Umuyobozi</h1>
 <p id="adminInfo" style="font-size:13px;color:#666;margin-top:4px"></p>
 
-<!-- LOGIN / CREATE -->
 <div id="authBox">
 <div class="card">
 <h3>🔑 Injira nk'Umuyobozi</h3><br>
@@ -56,7 +60,6 @@ input,select{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px
 </div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashBox" style="display:none">
 <div class="tabs">
 <button id="t_genzura" class="active" onclick="showTab('genzura')">Genzura</button>
@@ -66,8 +69,9 @@ input,select{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px
 
 <div class="card" id="panel_genzura">
 <h3>👥 Genzura Ikimina — <span id="ikiminaCode"></span></h3>
-<p style="font-size:12px;color:#888">Ha iyi Code abanyamuryango nibayibagirwa: <b id="ikiminaCode2" style="color:#0A7A42"></b></p><br>
-<div id="memberList">Turimo gukurura...</div>
+<p style="font-size:12px;color:#888">Ha iyi Code abanyamuryango nibayibagirwa: <b id="ikiminaCode2" style="color:#0A7A42"></b></p>
+<div class="stat"><div><small>Abanyamuryango</small><b id="statMembers">0</b></div><div><small>Total Imisanzu</small><b id="statSavings">0</b></div></div>
+<div id="memberList" style="margin-top:10px">Turimo gukurura...</div>
 </div>
 
 <div class="card" id="panel_imisanzu" style="display:none">
@@ -96,7 +100,7 @@ input,select{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -104,7 +108,7 @@ let code = localStorage.getItem('ikimina_code');
 let user = JSON.parse(localStorage.getItem('ikimina_user') || '{}');
 let ikiminaName = localStorage.getItem('ikimina_name') || '';
 let members = [];
-
+let totalSavings = 0;
 function showDash(){
   document.getElementById('authBox').style.display = 'none';
   document.getElementById('dashBox').style.display = 'block';
@@ -162,6 +166,7 @@ function listenMembers(){
     const byPhone = new Map();
     snap.forEach(d=>{ const m=d.data(); const k=(m.phone||'').trim()||m.name; if(!byPhone.has(k)||m.role==='admin') byPhone.set(k,m); });
     members=[...byPhone.values()];
+    document.getElementById('statMembers').textContent = members.length;
     let html='';
     members.forEach(m=>{ html+='<div class="row"><div><b>'+m.name+'</b><br><small>'+m.phone+' • '+(m.role==='admin'?'Umuyobozi':'Umunyamuryango')+'</small></div><span class="badge paid">Code: '+code+'</span></div>'; });
     document.getElementById('memberList').innerHTML = html || 'Nta muntu.';
@@ -172,16 +177,19 @@ function listenMembers(){
 }
 function listenImisanzu(){
   onSnapshot(collection(db,'ikiminas',code,'imisanzu'), snap=>{
-    let html=''; let total=0;
-    snap.forEach(d=>{ const x=d.data(); total+=Number(x.amount||0); html+='<div class="row"><div><b>'+x.memberName+'</b><br><small>'+x.date+'</small></div><b>'+Number(x.amount).toLocaleString()+' RWF</b></div>'; });
-    document.getElementById('imisanzuList').innerHTML = '<div class="row"><b>Total</b><b>'+total.toLocaleString()+' RWF</b></div>' + (html||'Nta musanzu.');
+    let html=''; totalSavings=0;
+    const byMember = {};
+    snap.forEach(d=>{ const x=d.data(); totalSavings+=Number(x.amount||0); byMember[x.memberPhone] = (byMember[x.memberPhone]||0)+Number(x.amount||0); });
+    document.getElementById('statSavings').textContent = totalSavings.toLocaleString() + ' RWF';
+    snap.forEach(d=>{ const x=d.data(); html+='<div class="row"><div><b>'+x.memberName+'</b><br><small>'+x.date+'</small></div><div><b>'+Number(x.amount).toLocaleString()+' RWF</b><button class="delbtn" onclick="deleteEntry(\'imisanzu\',\''+d.id+'\')">×</button></div></div>'; });
+    document.getElementById('imisanzuList').innerHTML = '<div class="row"><b>Total</b><b>'+totalSavings.toLocaleString()+' RWF</b></div>' + (html||'Nta musanzu.');
   });
 }
 function listenIngoboka(){
   onSnapshot(collection(db,'ikiminas',code,'ingoboka'), snap=>{
     let html='';
     snap.forEach(d=>{ const x=d.data(); const paid = x.status==='paid';
-      html+='<div class="row"><div><b>'+x.memberName+'</b><br><small>'+x.date+' • '+Number(x.amount).toLocaleString()+' RWF</small></div><div style="text-align:right"><span class="badge '+(paid?'paid':'unpaid')+'">'+(paid?'Ayishyuwe':'Atishyuwe')+'</span><br><button class="smallbtn" style="margin-top:6px" onclick="toggleLoan(\''+d.id+'\',\''+(paid?'unpaid':'paid')+'\')">Hindura</button></div></div>'; });
+      html+='<div class="row"><div><b>'+x.memberName+'</b><br><small>'+x.date+' • '+Number(x.amount).toLocaleString()+' RWF</small></div><div style="text-align:right"><span class="badge '+(paid?'paid':'unpaid')+'">'+(paid?'Ayishyuwe':'Atishyuwe')+'</span><br><button class="smallbtn" style="margin-top:6px" onclick="toggleLoan(\''+d.id+'\',\''+(paid?'unpaid':'paid')+'\')">Hindura</button><button class="delbtn" style="margin-top:6px" onclick="deleteEntry(\'ingoboka\',\''+d.id+'\')">×</button></div></div>'; });
     document.getElementById('ingobokaList').innerHTML = html || 'Nta ngoboka.';
   });
 }
@@ -208,6 +216,12 @@ window.addIngoboka = async function(){
 window.toggleLoan = async function(id, newStatus){
   await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { status:newStatus });
 };
+window.deleteEntry = async function(colName, id){
+  if(confirm('Urashaka gusiba iyi nyandiko?')){
+    await deleteDoc(doc(db,'ikiminas',code,colName,id));
+  }
+};
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=303'); }
 </script>
 </body>
 </html>
