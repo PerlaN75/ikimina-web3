@@ -7,7 +7,7 @@ const FILES = [
   'ikimina.jpg?v=302',
   'icon-192.png?v=302',
   'icon-512.png?v=302',
-  'agaseke.jpeg?v=302'
+  'agaseke.jpg?v=302'
 ];
 
 self.addEventListener('install', e => {
