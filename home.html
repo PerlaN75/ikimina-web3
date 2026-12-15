@@ -51,9 +51,7 @@ tbody td.left{text-align:left;font-weight:700}
 tbody tr:nth-child(even){background:#F8FBF9}
 tbody tr.me{background:#FFFDF0;outline:2px solid #D4AF37;outline-offset:-2px}
 td.money{font-weight:800;color:#0A7A42}
-td.loanAmt{font-weight:800;color:#C00}
 td.zero{color:#CCC}
-td.paidCell{font-weight:800;color:#0A7A42;text-decoration:line-through}
 tfoot td{padding:10px 8px;font-weight:900;border-top:2px solid #0A7A42;text-align:center;background:#F2F8F3}
 tfoot td.left{text-align:left}
 .hint{font-size:11px;color:#888;margin-top:8px}
@@ -82,21 +80,16 @@ tfoot td.left{text-align:left}
   <div style="height:14px"></div>
 </div>
 <div class="codeBox"><span>Code y'Ikimina: <b id="codeText">-</b></span></div>
-
-<!-- TABLE 1: IMISANZU -->
 <div class="card">
   <h3>💰 Imisanzu — Excel</h3>
-  <div class="tableWrap"><table id="imisanzuTable"><thead id="imisanzuHead"></thead><tbody id="imisanzuBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="imisanzuFoot"></tfoot></table></div>
+  <div class="tableWrap"><table><thead id="imisanzuHead"></thead><tbody id="imisanzuBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="imisanzuFoot"></tfoot></table></div>
   <div class="hint">← Swipe ibumoso kubona amatariki yose. — = Ntiyatanze uwo munsi.</div>
 </div>
-
-<!-- TABLE 2: INGOBOKA — SEPARATE BELOW -->
 <div class="card">
   <h3>🤝 Ingoboka — Excel (Yihariye)</h3>
-  <div class="tableWrap"><table class="loan" id="ingobokaTable"><thead id="ingobokaHead"></thead><tbody id="ingobokaBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="ingobokaFoot"></tfoot></table></div>
-  <div class="hint">❌ = Atishyuwe &nbsp;•&nbsp; <span style="text-decoration:line-through;color:#0A7A42">5,000</span> = Ayishyuwe &nbsp;•&nbsp; — = Nta ngoboka uwo munsi.</div>
+  <div class="tableWrap"><table class="loan"><thead id="ingobokaHead"></thead><tbody id="ingobokaBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="ingobokaFoot"></tfoot></table></div>
+  <div class="hint">❌ = Atishyuwe • <span style="text-decoration:line-through;color:#0A7A42">5,000</span> = Ayishyuwe</div>
 </div>
-
 <div class="card">
   <h3>💰 Imisanzu Yanjye</h3>
   <div><b style="font-size:22px;color:#0A7A42"><span id="mySavings">0</span> RWF</b></div>
@@ -122,6 +115,20 @@ const code = localStorage.getItem('ikimina_code');
 const name = localStorage.getItem('ikimina_name') || 'IKIMINA';
 const user = JSON.parse(localStorage.getItem('ikimina_user') || '{}');
 if(!code){ window.location.href = 'create-join.html?v=303'; }
+// NORMALIZE PHONE — 078 202 9345, +250782029345, 782029345 → all = 782029345
+function normPhone(p){
+  if(!p) return '';
+  let d = String(p).replace(/\D/g,'');
+  if(d.startsWith('250') && d.length===12) d = d.slice(3);
+  if(d.startsWith('0') && d.length===10) d = d.slice(1);
+  if(d.length>9) d = d.slice(-9);
+  return d;
+}
+function normKey(m){
+  const ph = normPhone(m.phone);
+  if(ph) return 'P:'+ph;
+  return 'N:'+String(m.name||'').trim().toLowerCase();
+}
 document.getElementById('ikiminaName').textContent = name;
 document.getElementById('codeText').textContent = code;
 document.getElementById('codeText2').textContent = code;
@@ -135,38 +142,23 @@ window.logoutIkimina = function(){
     window.location.href = 'create-join.html?v=303';
   }
 };
-// Format date like Abizera: 2026-12-15 -> 15 Dec / 15 Dec 2026 if different year
-function fmtDate(d){
-  if(!d) return '';
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const parts = d.split('-');
-  if(parts.length===3) return Number(parts[2]) + ' ' + months[Number(parts[1])-1];
-  return d;
-}
-function fmtMonth(d){
-  if(!d) return '';
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const parts = d.split('-');
-  if(parts.length>=2) return months[Number(parts[1])-1] + ' ' + parts[0];
-  return d;
-}
+function fmtDate(d){ if(!d) return ''; const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=d.split('-'); if(p.length===3) return Number(p[2])+' '+months[Number(p[1])-1]; return d; }
+function fmtMonth(d){ if(!d) return ''; const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=d.split('-'); if(p.length>=2) return months[Number(p[1])-1]+' '+p[0]; return d; }
 let membersList = [];
-let imisanzuEntries = []; // {memberPhone, date, amount}
-let ingobokaEntries = []; // {memberPhone, date, amount, status}
+let imisanzuEntries = [];
+let ingobokaEntries = [];
 function renderImisanzuTable(){
-  // Unique dates sorted — like attendance columns
   const dates = [...new Set(imisanzuEntries.map(x=>x.date))].sort();
   let head = '<tr><th class="left">#</th><th class="left">Izina</th>';
   dates.forEach(d=> head += '<th class="date">' + fmtDate(d) + '<br><small>' + fmtMonth(d) + '</small></th>');
   head += '<th class="total">TOTAL</th></tr>';
   document.getElementById('imisanzuHead').innerHTML = head;
-  let body = '';
-  let colTotals = dates.map(()=>0);
-  let grand = 0;
+  let body = ''; let colTotals = dates.map(()=>0); let grand = 0;
   membersList.forEach((m,i)=>{
-    let rowTotal = 0; let row = '<tr class="' + (m.phone===user.phone?'me':'') + '"><td>' + (i+1) + '</td><td class="left">' + m.name + (m.phone===user.phone?' ⭐':'') + '</td>';
+    const mk = normKey(m);
+    let rowTotal = 0; let row = '<tr class="' + (normPhone(m.phone)===normPhone(user.phone)?'me':'') + '"><td>' + (i+1) + '</td><td class="left">' + m.name + (normPhone(m.phone)===normPhone(user.phone)?' ⭐':'') + '</td>';
     dates.forEach((d,di)=>{
-      const amt = imisanzuEntries.filter(x=>x.memberPhone===m.phone && x.date===d).reduce((s,x)=>s+Number(x.amount||0),0);
+      const amt = imisanzuEntries.filter(x=>normPhone(x.memberPhone)===normPhone(m.phone) && x.date===d).reduce((s,x)=>s+Number(x.amount||0),0);
       rowTotal += amt; colTotals[di] += amt;
       row += '<td class="' + (amt>0?'money':'zero') + '">' + (amt>0? amt.toLocaleString() : '—') + '</td>';
     });
@@ -188,19 +180,17 @@ function renderIngobokaTable(){
   dates.forEach(d=> head += '<th class="date">' + fmtDate(d) + '<br><small>' + fmtMonth(d) + '</small></th>');
   head += '<th class="total">TOTAL<br><small>Atishyuwe</small></th></tr>';
   document.getElementById('ingobokaHead').innerHTML = head;
-  let body = '';
-  let colTotals = dates.map(()=>0);
-  let grandUnpaid = 0;
+  let body = ''; let colTotals = dates.map(()=>0); let grandUnpaid = 0;
   membersList.forEach((m,i)=>{
-    let rowUnpaid = 0; let row = '<tr class="' + (m.phone===user.phone?'me':'') + '"><td>' + (i+1) + '</td><td class="left">' + m.name + (m.phone===user.phone?' ⭐':'') + '</td>';
+    let rowUnpaid = 0; let row = '<tr class="' + (normPhone(m.phone)===normPhone(user.phone)?'me':'') + '"><td>' + (i+1) + '</td><td class="left">' + m.name + (normPhone(m.phone)===normPhone(user.phone)?' ⭐':'') + '</td>';
     dates.forEach((d,di)=>{
-      const items = ingobokaEntries.filter(x=>x.memberPhone===m.phone && x.date===d);
+      const items = ingobokaEntries.filter(x=>normPhone(x.memberPhone)===normPhone(m.phone) && x.date===d);
       const unpaid = items.filter(x=>x.status!=='paid').reduce((s,x)=>s+Number(x.amount||0),0);
       const paid = items.filter(x=>x.status==='paid').reduce((s,x)=>s+Number(x.amount||0),0);
       rowUnpaid += unpaid; colTotals[di] += unpaid;
       let cell = '';
       if(unpaid>0) cell = '<span style="color:#C00;font-weight:800">' + unpaid.toLocaleString() + ' ❌</span>';
-      else if(paid>0) cell = '<span class="paidCell">' + paid.toLocaleString() + ' ✓</span>';
+      else if(paid>0) cell = '<span style="text-decoration:line-through;color:#0A7A42;font-weight:800">' + paid.toLocaleString() + ' ✓</span>';
       else cell = '<span style="color:#CCC">—</span>';
       row += '<td>' + cell + '</td>';
     });
@@ -215,15 +205,19 @@ function renderIngobokaTable(){
   document.getElementById('ingobokaFoot').innerHTML = foot;
 }
 onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
-  const byPhone = new Map();
-  snap.forEach(d => { const m = d.data(); const key = (m.phone || '').trim() || m.name; if(!byPhone.has(key) || m.role === 'admin'){ byPhone.set(key, m); } });
-  membersList = [...byPhone.values()].sort((a,b)=> (b.role==='admin'?1:0) - (a.role==='admin'?1:0) || a.name.localeCompare(b.name));
+  const byKey = new Map();
+  snap.forEach(d => {
+    const m = d.data();
+    const key = normKey(m);
+    if(!byKey.has(key) || m.role === 'admin'){ byKey.set(key, m); }
+  });
+  membersList = [...byKey.values()].sort((a,b)=> (b.role==='admin'?1:0) - (a.role==='admin'?1:0) || a.name.localeCompare(b.name));
   renderImisanzuTable(); renderIngobokaTable();
 });
 onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
   imisanzuEntries = [];
   let myTotal = 0, myHtml = '';
-  snap.forEach(d => { const x = d.data(); imisanzuEntries.push(x); if(x.memberPhone===user.phone){ myTotal+=Number(x.amount||0); myHtml += '<div class="saving-row"><span>' + fmtDate(x.date) + ' ' + fmtMonth(x.date) + '</span><b>' + Number(x.amount).toLocaleString() + ' RWF</b></div>'; } });
+  snap.forEach(d => { const x = d.data(); imisanzuEntries.push(x); if(normPhone(x.memberPhone)===normPhone(user.phone)){ myTotal+=Number(x.amount||0); myHtml += '<div class="saving-row"><span>' + fmtDate(x.date) + ' ' + fmtMonth(x.date) + '</span><b>' + Number(x.amount).toLocaleString() + ' RWF</b></div>'; } });
   document.getElementById('mySavings').textContent = myTotal.toLocaleString();
   document.getElementById('mySavingsList').innerHTML = myHtml || '<div class="empty">Nta musanzu wanditswe.</div>';
   renderImisanzuTable();
@@ -231,7 +225,7 @@ onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
 onSnapshot(collection(db, 'ikiminas', code, 'ingoboka'), (snap) => {
   ingobokaEntries = [];
   let myHtml = '';
-  snap.forEach(d => { const x = d.data(); ingobokaEntries.push(x); if(x.memberPhone===user.phone){ const paid=x.status==='paid'; myHtml += '<div class="loan-row"><span>' + fmtDate(x.date) + ' ' + fmtMonth(x.date) + ' • ' + Number(x.amount).toLocaleString() + ' RWF</span><span class="badge ' + (paid?'paid':'unpaid') + '">' + (paid?'Ayishyuwe':'Atishyuwe') + '</span></div>'; } });
+  snap.forEach(d => { const x = d.data(); ingobokaEntries.push(x); if(normPhone(x.memberPhone)===normPhone(user.phone)){ const paid=x.status==='paid'; myHtml += '<div class="loan-row"><span>' + fmtDate(x.date) + ' ' + fmtMonth(x.date) + ' • ' + Number(x.amount).toLocaleString() + ' RWF</span><span class="badge ' + (paid?'paid':'unpaid') + '">' + (paid?'Ayishyuwe':'Atishyuwe') + '</span></div>'; } });
   document.getElementById('myLoansList').innerHTML = myHtml || '<div class="empty">Nta ngoboka.</div>';
   renderIngobokaTable();
 });
