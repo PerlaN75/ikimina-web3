@@ -297,7 +297,7 @@ function listenIngoboka(){
       html+='<div class="optmenu" id="opt-'+d.id+'"><button class="edit" onclick="showEditLoan(\''+d.id+'\')">✏️ Edit — Kosora ikosa</button><button class="del" onclick="deleteLoanConfirm(\''+d.id+'\')">🗑️ Delete — Siba iyi Ngoboka</button></div>';
       html+='<div id="edit-'+d.id+'"></div>';
       html+='<input class="mini" type="date" id="pay-date-'+d.id+'" value="'+new Date().toISOString().slice(0,10)+'"><input class="mini" type="number" id="pay-amt-'+d.id+'" placeholder="Amount" inputmode="numeric"><button class="smallbtn" onclick="addPayment(\''+d.id+'\')">Ishyura →</button></div></div>';
-      html+='<div style="text-align:right"><span class="badge '+(asigaye===0?'paid':'unpaid')+'">'+(asigaye===0?'Ayishyuwe':'Asigaye '+asigaye.toLocaleString())+'</span></div></div>';
+      html+='</div>';
     });
     document.getElementById('ingobokaList').innerHTML = html || 'Nta ngoboka.';
     renderExcel();
