@@ -66,8 +66,6 @@ th.col-name, td.col-name{min-width:110px}
 .hint{font-size:11px;color:#888;margin-top:8px}
 .saving-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F0F0F0;font-size:13px}
 .saving-row:last-child{border:none}
-.loan-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F0F0F0;font-size:13px;gap:8px}
-.loan-row:last-child{border:none}
 .empty{text-align:center;color:#999;font-size:13px;padding:14px 0}
 .bottom-btns{background:transparent;box-shadow:none;text-align:center}
 .msg{text-align:center;font-size:13px;font-weight:700;color:#0A7A42;margin-top:8px;min-height:18px}
@@ -100,22 +98,18 @@ th.col-name, td.col-name{min-width:110px}
 <div class="card">
   <h3>💰 Imisanzu</h3>
   <div class="tableWrap"><table><thead id="imisanzuHead"></thead><tbody id="imisanzuBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="imisanzuFoot"></tfoot></table></div>
-  <div class="hint">Kurura ibumoso: # gusa ni yo iguma, Izina rigenda n'amafaranga. — = Ntiyatanze uwo munsi.</div>
+  <div class="hint">Kurura ibumoso ubone amakuru yose. Ahari — = Ntiyatanze uwo munsi.</div>
 </div>
 <div class="card">
   <h3>🤝 Ingoboka</h3>
   <div class="tableWrap"><table class="loan"><thead id="ingobokaHead"></thead><tbody id="ingobokaBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="ingobokaFoot"></tfoot></table></div>
-  <div class="hint">Kurura ibumoso ubone Yose → Ayishyuwe → Asigaye. Umurongo umwe = Ingoboka imwe. Asigaye 0 = Yarishyuwe.</div>
+  <div class="hint">Kurura ibumoso → Ayishyuwe → Asigaye. Niba Asigaye ari 0 = Ingoboka yarishyuwe.</div>
 </div>
 <div class="card">
   <h3>💰 Imisanzu Yanjye</h3>
   <div><b style="font-size:22px;color:#0A7A42"><span id="mySavings">0</span> RWF</b></div>
   <div style="font-size:12px;color:#888;margin-top:2px">Yanditswe n'Umuyobozi</div>
   <div id="mySavingsList" style="margin-top:10px"></div>
-</div>
-<div class="card">
-  <h3>🤝 Ingoboka Yanjye</h3>
-  <div id="myLoansList">Turimo gukurura...</div>
 </div>
 <div class="card bottom-btns">
   <button id="adminBtn" class="btn outline small" style="display:none;border-color:#D4AF37;color:#7A5A00" onclick="location.href='umuyobozi.html?v=310'">👑 Umuyobozi Dashboard</button>
@@ -131,8 +125,6 @@ const db = getFirestore(app);
 let code = localStorage.getItem('ikimina_code');
 let name = localStorage.getItem('ikimina_name') || 'IKIMINA';
 let user = JSON.parse(localStorage.getItem('ikimina_user') || '{}');
-// FIX 2: NO kick here. If no code, show login box and STAY on injira.html.
-// Old line deleted: if(!code){ window.location.href = 'create-join.html?v=310'; }
 if(!code){ document.getElementById('loginCard').style.display = 'block'; document.getElementById('userLine').textContent = 'Injira ukoresheje Code wahawe n\'Umuyobozi wawe'; }
 function normPhone(p){ if(!p) return ''; let d=String(p).replace(/\D/g,''); if(d.startsWith('250')&&d.length===12) d=d.slice(3); if(d.startsWith('0')&&d.length===10) d=d.slice(1); if(d.length>9) d=d.slice(-9); return '0'+d; }
 function normKey(p){ const n=normPhone(p); return n? n.replace(/^0/,'') : ''; }
@@ -252,13 +244,7 @@ onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
 });
 onSnapshot(collection(db, 'ikiminas', code, 'ingoboka'), (snap) => {
   ingobokaEntries = [];
-  let myHtml = '';
-  snap.forEach(d => { const x = d.data(); ingobokaEntries.push(x); if(normKey(x.memberPhone)===normKey(user.phone)){
-    const paidTotal = getPaidTotal(x); const asigaye = getAsigaye(x);
-    const pays = getPayments(x).map(p=>fmtDate(p.date)+': '+Number(p.amount).toLocaleString()).join(' • ') || 'Nta gihembo';
-    myHtml += '<div class="loan-row"><div><span>' + fmtDate(x.date) + ' ' + fmtMonth(x.date) + ' • ' + Number(x.amount).toLocaleString() + ' RWF</span><br><small>Ayishyuwe: <b style="color:#0A7A42">' + paidTotal.toLocaleString() + '</b> • Asigaye: <b style="color:#C00">' + asigaye.toLocaleString() + '</b></small><br><small style="color:#888">' + pays + '</small></div><span class="badge ' + (asigaye===0?'paid':'unpaid') + '">' + (asigaye===0?'Ayishyuwe':'Asigaye') + '</span></div>';
-  } });
-  document.getElementById('myLoansList').innerHTML = myHtml || '<div class="empty">Nta ngoboka.</div>';
+  snap.forEach(d => { const x = d.data(); ingobokaEntries.push(x); });
   renderIngobokaTable();
 });
 }
