@@ -272,19 +272,25 @@ window.rejectMember = async function(phone){
   }, true);
 };
 window.createIkimina = async function(){
-  const ikiminaName2 = document.getElementById('c_ikimina').value.trim();
-  const name = document.getElementById('c_name').value.trim();
-  const phoneRaw = document.getElementById('c_phone').value.trim();
-  const phone = normPhone(phoneRaw);
-  const actCode = document.getElementById('c_actcode').value.trim().toUpperCase();
-  const msg = document.getElementById('c_msg');
-  if(!ikiminaName2 || !name || !phone || phone.length!==10){ msg.textContent='Uzuza byose, Telefone yuzuye 10 digits.'; return; }
-  if(!actCode){ msg.textContent='Andika Activation Code wahawe. Ishyura ubanze.'; return; }
-  msg.textContent='Turimo kugenzura Code...';
+  alert('Button clicked! Step 1 OK');
   try{
+    const ikiminaName2 = document.getElementById('c_ikimina').value.trim();
+    const name = document.getElementById('c_name').value.trim();
+    const phoneRaw = document.getElementById('c_phone').value.trim();
+    const phone = normPhone(phoneRaw);
+    const actEl = document.getElementById('c_actcode');
+    if(!actEl){ alert('ERROR: c_actcode input NOT FOUND - old file cached!'); return; }
+    const actCode = actEl.value.trim().toUpperCase();
+    const msg = document.getElementById('c_msg');
+    alert('Step 2 - Values: ' + ikiminaName2 + ' / ' + name + ' / ' + phone + ' / ' + actCode);
+    if(!ikiminaName2 || !name || !phone || phone.length!==10){ msg.textContent='Uzuza byose, Telefone yuzuye 10 digits.'; alert('Phone invalid'); return; }
+    if(!actCode){ msg.textContent='Andika Activation Code wahawe. Ishyura ubanze.'; alert('No act code'); return; }
+    msg.textContent='Turimo kugenzura Code...';
+    alert('Step 3 - Checking Firestore for ' + actCode);
     const codeSnap = await getDoc(doc(db,'activationCodes',actCode));
-    if(!codeSnap.exists()){ msg.textContent='Code ntiyariyo. Ishyura ubanze.'; return; }
-    if(codeSnap.data().used === true){ msg.textContent='Code yakoreshejwe. Ishyura ubone indi.'; return; }
+    alert('Step 4 - Firestore returned, exists=' + codeSnap.exists());
+    if(!codeSnap.exists()){ msg.textContent='Code ntiyariyo. Ishyura ubanze.'; alert('Code NOT FOUND in Firestore'); return; }
+    if(codeSnap.data().used === true){ msg.textContent='Code yakoreshejwe. Ishyura ubone indi.'; alert('Code already USED'); return; }
     let newCode='';
     for(let i=0;i<10;i++){ const tryCode=String(Math.floor(100000+Math.random()*900000)); const exists=await getDoc(doc(db,'ikiminas',tryCode)); if(!exists.exists()){ newCode=tryCode; break; } }
     if(!newCode){ msg.textContent='Gerageza nanone.'; return; }
@@ -296,7 +302,7 @@ window.createIkimina = async function(){
     code=newCode; user={name, phone, role:'admin'}; ikiminaName=ikiminaName2;
     showDash();
     showAlert('Ikimina cyashinzwe! Code: '+newCode+' — Yandike uyibike.');
-  }catch(e){ msg.textContent=e.message; }
+  }catch(e){ alert('ERROR CATCH: ' + e.message); document.getElementById('c_msg').textContent=e.message; }
 };
 window.loginAdmin = async function(){
   const c = document.getElementById('a_code').value.trim();
