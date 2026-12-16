@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OwAPC</title>
+<link rel="manifest" href="owapc-manifest.json">
+<meta name="theme-color" content="#0F1F16">
+<link rel="icon" href="OwAPC-icon-512.jpg">
+<link rel="apple-touch-icon" href="OwAPC-icon-192.jpg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#0F1F16;min-height:100vh;padding:18px 16px 30px;color:#fff}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-family:Georgia,serif;font-size:28px;color:#D4AF37;letter-spacing:2px}
+h1 span{color:#fff;font-size:14px;letter-spacing:0}
+p.sub{font-size:13px;color:#aaa;margin-top:4px}
+.card{background:#fff;color:#12261A;border-radius:16px;padding:16px;margin-top:14px}
+label{font-size:12px;font-weight:700;color:#666;display:block;margin-bottom:5px}
+input{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px;font-size:16px;margin-bottom:10px;outline:none;background:#FBFBFB;text-align:center;letter-spacing:3px}
+.btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:13px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer}
+.btn.gold{background:#D4AF37;color:#0A3D1F}
+.btn.red{background:#C00;color:#fff}
+.btn.small{width:auto;padding:7px 12px;font-size:12px;margin-left:6px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0F0F0;font-size:14px;gap:8px;align-items:center}
+.row:last-child{border:none}
+.badge{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.badge.used{background:#FFE8E8;color:#C00}
+.badge.free{background:#E8F5ED;color:#0A7A42}
+.badge.active{background:#E8F5ED;color:#0A7A42}
+.badge.susp{background:#FFE8E8;color:#C00}
+.msg{text-align:center;font-size:13px;font-weight:700;color:#0A7A42;margin-top:8px;min-height:18px}
+.hint{font-size:11px;color:#888;margin-top:8px;line-height:1.5}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
+.modal-box{background:#fff;color:#12261A;border-radius:18px;padding:20px;width:100%;max-width:360px;text-align:center;border-top:6px solid #0A7A42}
+.modal-box p{font-size:14px;line-height:1.6;white-space:pre-line;margin-top:8px}
+.modal-btns{display:flex;gap:10px;margin-top:16px}
+.modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer}
+.modal-yes{background:#0A7A42;color:#fff}
+.modal-no{background:#F0F0F0;color:#333}
+.modal-danger{background:#C00;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>OwAPC <span>• Private</span></h1>
+<p class="sub">Only you. Do not share this page.</p>
+<div class="card" id="pinBox">
+<h3>🔒 Master PIN</h3><br>
+<label>Enter Master PIN</label>
+<input id="masterPin" placeholder="••••" inputmode="numeric" type="password">
+<button class="btn" onclick="unlockOwner()">Injira</button>
+<div class="msg" id="pin_msg"></div>
+</div>
+<div id="dashBox" style="display:none">
+<div class="card">
+<h3>🎟️ Generate Activation Code</h3>
+<p class="hint">Payment = ONCE. You get payment → Generate Code → Send to Umuyobozi → Code used ONCE → Expired. App open FOREVER.</p><br>
+<button class="btn gold" onclick="generateCode()">+ Generate New Code</button>
+<div class="msg" id="gen_msg"></div>
+<div id="codeList" style="margin-top:12px"></div>
+</div>
+<div class="card">
+<h3>🏦 Ibimina Byose</h3>
+<p class="hint">Suspend = Emergency only (abuse). NOT for payment. Payment is once, App is forever.</p>
+<div id="ikiminaList" style="margin-top:8px">Turimo gukurura...</div>
+</div>
+<button class="btn red" style="margin-top:14px" onclick="lockOwner()">Sohoka</button>
+</div>
+</div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box"><h3 id="modalTitle">OwAPC</h3><p id="modalText"></p>
+  <div class="modal-btns"><button class="modal-no" id="modalNo" onclick="modalNo()">Hagarika</button><button class="modal-yes" id="modalYes" onclick="modalYes()">Emeza</button></div>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const MASTER_PIN = '4975';
+let modalCb = null;
+function showModal(title, text, yesText, showNo, isDanger, cb){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalText').textContent = text;
+  const y = document.getElementById('modalYes'); y.textContent = yesText || 'Emeza'; y.className = isDanger ? 'modal-danger' : 'modal-yes';
+  document.getElementById('modalNo').style.display = showNo ? 'block' : 'none';
+  modalCb = cb || null; document.getElementById('modalOverlay').style.display = 'flex';
+}
+window.showAlert = function(t){ showModal('OwAPC', t, 'OK', false, false, null); };
+window.askConfirm = function(t, cb, danger){ showModal('Emeza?', t, 'Emeza', true, !!danger, cb); };
+window.modalYes = function(){ document.getElementById('modalOverlay').style.display='none'; const cb=modalCb; modalCb=null; if(cb) cb(); };
+window.modalNo = function(){ document.getElementById('modalOverlay').style.display='none'; modalCb=null; };
+if(localStorage.getItem('ikimina_owner')==='yes'){ showDash(); }
+window.unlockOwner = function(){
+  const v = document.getElementById('masterPin').value.trim();
+  if(v === MASTER_PIN){ localStorage.setItem('ikimina_owner','yes'); showDash(); }
+  else { document.getElementById('pin_msg').textContent = 'PIN ntiyariyo.'; }
+};
+window.lockOwner = function(){ localStorage.removeItem('ikimina_owner'); location.reload(); };
+function showDash(){
+  document.getElementById('pinBox').style.display='none';
+  document.getElementById('dashBox').style.display='block';
+  listenCodes(); listenIkimina();
+}
+window.generateCode = async function(){
+  let code='';
+  for(let i=0;i<10;i++){ const tryCode='ACT-'+String(Math.floor(1000+Math.random()*9000)); const ex=await getDoc(doc(db,'activationCodes',tryCode)); if(!ex.exists()){ code=tryCode; break; } }
+  if(!code){ document.getElementById('gen_msg').textContent='Gerageza nanone.'; return; }
+  await setDoc(doc(db,'activationCodes',code), { code, used:false, createdAt: serverTimestamp() });
+  document.getElementById('gen_msg').textContent='Code nshya: '+code+' — Yohereze kuri Umuyobozi wishyuye.';
+};
+function listenCodes(){
+  onSnapshot(collection(db,'activationCodes'), snap=>{
+    let html='';
+    const arr=[]; snap.forEach(d=>arr.push(d.data()));
+    arr.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    arr.forEach(c=>{
+      html+='<div class="row"><div><b>'+c.code+'</b><br><small>'+(c.used ? 'Used by: '+(c.usedBy||'')+' — '+(c.usedByName||'') : 'Not used yet')+'</small></div><span class="badge '+(c.used?'used':'free')+'">'+(c.used?'USED':'FREE')+'</span></div>';
+    });
+    document.getElementById('codeList').innerHTML = html || 'Nta code.';
+  });
+}
+function listenIkimina(){
+  onSnapshot(collection(db,'ikiminas'), snap=>{
+    let html='';
+    snap.forEach(d=>{
+      const x=d.data();
+      const st = x.status || 'active';
+      html+='<div class="row" style="align-items:flex-start"><div style="flex:1"><b>'+x.name+'</b><br><small>Code: '+d.id+' • Umuyobozi: '+(x.createdBy||'')+'</small><br><span class="badge '+(st==='suspended'?'susp':'active')+'">'+st+'</span></div><div>';
+      if(st==='suspended'){ html+='<button class="btn small" style="background:#0A7A42;color:#fff" onclick="setStatus(\''+d.id+'\',\'active\')">Activate</button>'; }
+      else { html+='<button class="btn small" style="background:#FFA500;color:#fff" onclick="setStatus(\''+d.id+'\',\'suspended\')">Suspend (Emergency)</button>'; }
+      html+='<button class="btn small" style="background:#C00;color:#fff" onclick="deleteIkimina(\''+d.id+'\',\''+(x.name||'').replace(/\'/g,'')+'\')">Delete</button></div></div>';
+    });
+    document.getElementById('ikiminaList').innerHTML = html || 'Nta Kimina.';
+  });
+}
+window.setStatus = async function(id, st){
+  await updateDoc(doc(db,'ikiminas',id), { status: st });
+  showAlert('Ikimina '+id+' ubu ni: '+st);
+};
+window.deleteIkimina = async function(id, nm){
+  askConfirm('Siba burundu Ikimina '+nm+' ('+id+')?\n\nIbi ntibisubira inyuma. Abanyamuryango bose bazabura access.', async function(){
+    await deleteDoc(doc(db,'ikiminas',id));
+    showAlert('Gisibwe.');
+  }, true);
+};
+</script>
+</body>
+</html>
