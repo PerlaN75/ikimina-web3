@@ -4,13 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IKIMINA - Hitamo</title>
-<link rel="manifest" href="manifest.json?v=303">
+<link rel="manifest" href="manifest.json?v=310">
 <meta name="theme-color" content="#0A7A42">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
 body{background:#EAF5ED;min-height:100vh;padding:18px 16px}
 .wrap{max-width:430px;margin:0 auto}
-.back{color:#0A7A42;font-weight:800;font-size:14px;cursor:pointer}
 h1{font-family:Georgia,serif;font-size:26px;color:#0A7A42;margin-top:12px;letter-spacing:2px}
 h1 span{color:#D4AF37}
 p.sub{font-size:13px;color:#666;margin-top:4px}
@@ -19,28 +18,27 @@ p.sub{font-size:13px;color:#666;margin-top:4px}
 .card p{font-size:13px;color:#666;margin-top:6px;line-height:1.5}
 .card.gold{border:2px solid #D4AF37}
 .card.green{border:2px solid #0A7A42}
-.btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:12px}
+.btn{width:50%;display:block;margin:12px auto 0;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px}
 .btn.gold{background:#D4AF37;color:#0A3D1F}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="back" onclick="location.href='index.html?v=303'">← Garuka</div>
 <h1>IKI<span>MINA</span></h1>
 <p class="sub">Hitamo uko winjira:</p>
 
-<div class="card green" id="continueCard" style="display:none" onclick="location.href='home.html?v=303'">
+<div class="card green" id="continueCard" style="display:none" onclick="location.href='home.html?v=310'">
 <h3>✅ Komeza muri <span id="continueName"></span></h3>
 <p>Usanzwe winjiye. Kanda hano ujye mu rugo utongeye kwinjiza Code.</p>
 <button class="btn">Komeza →</button>
 </div>
 
-<div class="card" onclick="location.href='injira.html?v=303'">
+<div class="card" onclick="location.href='injira.html?v=310'">
 <h3>🔑 Injira — Umunyamuryango</h3>
 <p>Kwiyandikisha bwa mbere, cyangwa kwinjira niba waranditswe. Ukeneye: Code, Izina, Telefone.</p>
 <button class="btn">Injira →</button>
 </div>
-<div class="card gold" onclick="location.href='umuyobozi.html?v=303'">
+<div class="card gold" onclick="location.href='umuyobozi.html?v=310'">
 <h3>👑 Umuyobozi</h3>
 <p>Shinga Ikimina, Genzura Ikimina, Andika Imisanzu, Andika Ingoboka.</p>
 <button class="btn gold">Umuyobozi →</button>
@@ -53,7 +51,7 @@ if(code && name){
   document.getElementById('continueName').textContent = name;
   document.getElementById('continueCard').style.display = 'block';
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=303'); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=310'); }
 </script>
 </body>
 </html>
