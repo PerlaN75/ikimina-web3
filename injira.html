@@ -98,12 +98,12 @@ th.col-name, td.col-name{min-width:110px}
 <div class="card">
   <h3>💰 Imisanzu</h3>
   <div class="tableWrap"><table><thead id="imisanzuHead"></thead><tbody id="imisanzuBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="imisanzuFoot"></tfoot></table></div>
-  <div class="hint">Kurura ibumoso ubone amakuru yose. Ahari — = Ntiyatanze uwo munsi.</div>
+  <div class="hint">Kurura ibumoso: # gusa ni yo iguma, Izina rigenda n'amafaranga. — = Ntiyatanze uwo munsi.</div>
 </div>
 <div class="card">
   <h3>🤝 Ingoboka</h3>
   <div class="tableWrap"><table class="loan"><thead id="ingobokaHead"></thead><tbody id="ingobokaBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="ingobokaFoot"></tfoot></table></div>
-  <div class="hint">Kurura ibumoso → Ayishyuwe → Asigaye. Niba Asigaye ari 0 = Ingoboka yarishyuwe.</div>
+  <div class="hint">Kurura ibumoso ubone Yose → Ayishyuwe → Asigaye. Umurongo umwe = Ingoboka imwe. Asigaye 0 = Yarishyuwe.</div>
 </div>
 <div class="card">
   <h3>💰 Imisanzu Yanjye</h3>
@@ -118,7 +118,7 @@ th.col-name, td.col-name{min-width:110px}
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -151,6 +151,14 @@ window.doLogin = async function(){
   try{
     const snap = await getDoc(doc(db,'ikiminas',c));
     if(!snap.exists()){ msg.textContent='Code ntiyabonetse.'; return; }
+    // FIX: Register this member in Firestore, so Umuyobozi sees them
+    // If member already exists (same phone), do NOT overwrite admin role
+    const existing = await getDoc(doc(db,'ikiminas',c,'members',p));
+    if(!existing.exists()){
+      await setDoc(doc(db,'ikiminas',c,'members',p), { name:n, phone:p, role:'member', createdAt: serverTimestamp() });
+    } else if(existing.data().role !== 'admin'){
+      await setDoc(doc(db,'ikiminas',c,'members',p), { name:n, phone:p, role:'member', createdAt: existing.data().createdAt || serverTimestamp() }, { merge:true });
+    }
     localStorage.setItem('ikimina_code', c);
     localStorage.setItem('ikimina_name', snap.data().name);
     localStorage.setItem('ikimina_user', JSON.stringify({name:n, phone:p, role:'member'}));
