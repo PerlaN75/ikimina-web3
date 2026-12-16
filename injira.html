@@ -95,6 +95,11 @@ th.col-name, td.col-name{min-width:110px}
   <button class="btn small" onclick="doLogin()">Injira →</button>
   <div class="msg" id="login_msg"></div>
 </div>
+<div class="card" id="pendingCard" style="display:none;text-align:center">
+  <h3>⏳ Tegereza Kwemezwa</h3>
+  <p style="font-size:14px;color:#666;line-height:1.6;margin-top:8px">Wiyandikishije muri <b id="pendingName"></b>.<br>Tegereza <b>Umuyobozi</b> akwemereze mbere yuko izina ryawe rigaragara.<br>Funga App, uzagaruke nyuma.</p>
+</div>
+<div id="mainContent">
 <div class="card">
   <h3>💰 Imisanzu</h3>
   <div class="tableWrap"><table><thead id="imisanzuHead"></thead><tbody id="imisanzuBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="imisanzuFoot"></tfoot></table></div>
@@ -110,6 +115,7 @@ th.col-name, td.col-name{min-width:110px}
   <div><b style="font-size:22px;color:#0A7A42"><span id="mySavings">0</span> RWF</b></div>
   <div style="font-size:12px;color:#888;margin-top:2px">Yanditswe n'Umuyobozi</div>
   <div id="mySavingsList" style="margin-top:10px"></div>
+</div>
 </div>
 <div class="card bottom-btns">
   <button id="adminBtn" class="btn outline small" style="display:none;border-color:#D4AF37;color:#7A5A00" onclick="location.href='umuyobozi.html?v=310'">👑 Umuyobozi Dashboard</button>
@@ -155,7 +161,7 @@ window.doLogin = async function(){
     // If member already exists (same phone), do NOT overwrite admin role
     const existing = await getDoc(doc(db,'ikiminas',c,'members',p));
     if(!existing.exists()){
-      await setDoc(doc(db,'ikiminas',c,'members',p), { name:n, phone:p, role:'member', createdAt: serverTimestamp() });
+      await setDoc(doc(db,'ikiminas',c,'members',p), { name:n, phone:p, role:'member', status:'pending', createdAt: serverTimestamp() });
     } else if(existing.data().role !== 'admin'){
       await setDoc(doc(db,'ikiminas',c,'members',p), { name:n, phone:p, role:'member', createdAt: existing.data().createdAt || serverTimestamp() }, { merge:true });
     }
@@ -239,7 +245,19 @@ if(code){
 onSnapshot(collection(db, 'ikiminas', code, 'members'), (snap) => {
   const byKey = new Map();
   snap.forEach(d => { const m = d.data(); const key = normMemberKey(m); if(!byKey.has(key) || m.role === 'admin'){ byKey.set(key, m); } });
-  membersList = [...byKey.values()].sort((a,b)=> (b.role==='admin'?1:0) - (a.role==='admin'?1:0) || a.name.localeCompare(b.name));
+  const allMembers = [...byKey.values()];
+  membersList = allMembers.filter(m => (m.status || 'approved') === 'approved')
+    .sort((a,b)=> (b.role==='admin'?1:0) - (a.role==='admin'?1:0) || a.name.localeCompare(b.name));
+  const me = allMembers.find(m => normKey(m.phone) === normKey(user.phone));
+  const myStatus = me ? (me.status || 'approved') : 'approved';
+  if(myStatus === 'pending'){
+    document.getElementById('pendingCard').style.display = 'block';
+    document.getElementById('pendingName').textContent = name;
+    document.getElementById('mainContent').style.display = 'none';
+  } else {
+    document.getElementById('pendingCard').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'block';
+  }
   renderImisanzuTable(); renderIngobokaTable();
 });
 onSnapshot(collection(db, 'ikiminas', code, 'imisanzu'), (snap) => {
