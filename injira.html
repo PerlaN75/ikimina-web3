@@ -142,10 +142,8 @@ if(code){ document.getElementById('userLine').textContent = 'Murakaza neza, ' + 
 if(user.role === 'admin'){ document.getElementById('adminBtn').style.display = 'block'; }
 window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=310'; };
 window.logoutIkimina = function(){
-  if(confirm('Urashaka gusohoka muri ' + name + '? Uzongera kwinjira ukoresheje Code.')){
-    localStorage.removeItem('ikimina_code'); localStorage.removeItem('ikimina_name'); localStorage.removeItem('ikimina_user');
-    window.location.href = 'create-join.html?v=310';
-  }
+  localStorage.removeItem('ikimina_code'); localStorage.removeItem('ikimina_name'); localStorage.removeItem('ikimina_user');
+  window.location.href = 'create-join.html?v=310';
 };
 window.doLogin = async function(){
   const c = document.getElementById('login_code').value.trim();
@@ -157,8 +155,6 @@ window.doLogin = async function(){
   try{
     const snap = await getDoc(doc(db,'ikiminas',c));
     if(!snap.exists()){ msg.textContent='Code ntiyabonetse.'; return; }
-    // FIX: Register this member in Firestore, so Umuyobozi sees them
-    // If member already exists (same phone), do NOT overwrite admin role
     const existing = await getDoc(doc(db,'ikiminas',c,'members',p));
     if(!existing.exists()){
       await setDoc(doc(db,'ikiminas',c,'members',p), { name:n, phone:p, role:'member', status:'pending', createdAt: serverTimestamp() });
