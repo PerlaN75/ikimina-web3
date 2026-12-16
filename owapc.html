@@ -3,14 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IKIMINA - Owner</title>
-<meta name="theme-color" content="#0A7A42">
+<title>OwAPC</title>
+<link rel="manifest" href="owapc-manifest.json">
+<meta name="theme-color" content="#0F1F16">
+<link rel="icon" href="ikimina.jpg?v=310">
+<link rel="apple-touch-icon" href="icon-192.png?v=310">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
 body{background:#0F1F16;min-height:100vh;padding:18px 16px 30px;color:#fff}
 .wrap{max-width:520px;margin:0 auto}
-h1{font-family:Georgia,serif;font-size:24px;color:#D4AF37}
-h1 span{color:#fff}
+h1{font-family:Georgia,serif;font-size:28px;color:#D4AF37;letter-spacing:2px}
+h1 span{color:#fff;font-size:14px;letter-spacing:0}
 p.sub{font-size:13px;color:#aaa;margin-top:4px}
 .card{background:#fff;color:#12261A;border-radius:16px;padding:16px;margin-top:14px}
 label{font-size:12px;font-weight:700;color:#666;display:block;margin-bottom:5px}
@@ -40,8 +43,8 @@ input{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px;font-s
 </head>
 <body>
 <div class="wrap">
-<h1>IKIMINA <span>• Owner</span></h1>
-<p class="sub">Private — Only you. Do not share this page.</p>
+<h1>OwAPC <span>• Private</span></h1>
+<p class="sub">Only you. Do not share this page.</p>
 <div class="card" id="pinBox">
 <h3>🔒 Master PIN</h3><br>
 <label>Enter Master PIN</label>
@@ -66,7 +69,7 @@ input{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px;font-s
 </div>
 </div>
 <div class="modal-overlay" id="modalOverlay">
-  <div class="modal-box"><h3 id="modalTitle">IKIMINA</h3><p id="modalText"></p>
+  <div class="modal-box"><h3 id="modalTitle">OwAPC</h3><p id="modalText"></p>
   <div class="modal-btns"><button class="modal-no" id="modalNo" onclick="modalNo()">Hagarika</button><button class="modal-yes" id="modalYes" onclick="modalYes()">Emeza</button></div>
   </div>
 </div>
@@ -85,7 +88,7 @@ function showModal(title, text, yesText, showNo, isDanger, cb){
   document.getElementById('modalNo').style.display = showNo ? 'block' : 'none';
   modalCb = cb || null; document.getElementById('modalOverlay').style.display = 'flex';
 }
-window.showAlert = function(t){ showModal('IKIMINA', t, 'OK', false, false, null); };
+window.showAlert = function(t){ showModal('OwAPC', t, 'OK', false, false, null); };
 window.askConfirm = function(t, cb, danger){ showModal('Emeza?', t, 'Emeza', true, !!danger, cb); };
 window.modalYes = function(){ document.getElementById('modalOverlay').style.display='none'; const cb=modalCb; modalCb=null; if(cb) cb(); };
 window.modalNo = function(){ document.getElementById('modalOverlay').style.display='none'; modalCb=null; };
