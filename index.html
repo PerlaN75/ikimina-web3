@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IKIMINA</title>
-<link rel="manifest" href="manifest.json?v=303">
+<link rel="manifest" href="manifest.json?v=310">
 <meta name="theme-color" content="#0A7A42">
-<link rel="icon" href="icon-192.png?v=303">
-<link rel="apple-touch-icon" href="icon-192.png?v=303">
+<link rel="icon" href="icon-192.png?v=310">
+<link rel="apple-touch-icon" href="icon-192.png?v=310">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#0A7A42;min-height:100vh;display:flex;justify-content:center}
@@ -19,16 +19,16 @@ h1 span{color:#D4AF37}
 .sub b{color:#FFE97A}
 .card{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.6);border-radius:18px;padding:16px 16px 16px 18px;margin-top:22px;width:100%;position:relative;z-index:2;text-align:left}
 .card p{font-size:14px;line-height:1.9}
-.btn{width:60%;display:block;margin:20px auto 0;background:#D4AF37;color:#0A3D1F;border:none;padding:16px 10px;border-radius:14px;font-weight:900;font-size:18px;cursor:pointer;position:relative;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.btn{width:50%;display:block;margin:20px auto 0;background:#D4AF37;color:#0A3D1F;border:none;padding:16px 10px;border-radius:14px;font-weight:900;font-size:18px;cursor:pointer;position:relative;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .btn:active{transform:scale(.98)}
-.btn2{width:60%;display:block;margin:10px auto 0;background:transparent;color:#fff;border:2px solid #fff;padding:14px 10px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;position:relative;z-index:2}
+.btn2{width:50%;display:block;margin:10px auto 0;background:transparent;color:#fff;border:2px solid #fff;padding:14px 10px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;position:relative;z-index:2}
 .small{font-size:12px;opacity:.85;margin-top:14px;line-height:1.6;position:relative;z-index:2}
 .small b{color:#FFE97A}
 </style>
 </head>
 <body>
 <div class="app">
-  <img src="agaseke.jpg?v=303" alt="Agaseke" class="agaseke">
+  <img src="agaseke.jpg?v=310" alt="Agaseke" class="agaseke">
   <h1>IKI<span>MINA</span></h1>
   <div class="sub"><b>Izigamire wiyubakira Ejo Hawe Heza</b></div>
   <div class="card"><p>
@@ -39,10 +39,10 @@ h1 span{color:#D4AF37}
   </p></div>
   <button class="btn" id="installBtn" onclick="doInstall()">📲 Install App</button>
   <button class="btn2" onclick="enterApp()">Open App →</button>
-  <div class="small"><b>Secured - Faster - Reliable</b><br>Kigali - Rwanda V.303</div>
+  <div class="small"><b>Secured - Faster - Reliable</b><br>Kigali - Rwanda V.310</div>
 </div>
 <script>
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js?v=303'); }
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js?v=310'); }
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -58,8 +58,8 @@ async function doInstall() {
   }
 }
 function enterApp() {
-  if (localStorage.getItem('ikimina_code')) { window.location.href = 'home.html?v=303'; }
-  else { window.location.href = 'create-join.html?v=303'; }
+  if (localStorage.getItem('ikimina_code')) { window.location.href = 'home.html?v=310'; }
+  else { window.location.href = 'create-join.html?v=310'; }
 }
 </script>
 </body>
