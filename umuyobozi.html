@@ -22,6 +22,7 @@ input.mini{width:110px;display:inline-block;padding:8px;margin:0 4px 0 0}
 .btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:13px;border-radius:12px;font-weight:900;font-size:15px}
 .btn.gold{background:#D4AF37;color:#0A3D1F}
 .btn.half{width:50%;display:block;margin:14px auto 0}
+.btn.sohoka{width:50%;display:block;margin:22px auto 0;background:#fff;color:#C00;border:2px solid #C00;padding:13px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer}
 .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0F0F0;font-size:14px;gap:8px;align-items:center}
 .row:last-child{border:none}
 .badge{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
@@ -92,6 +93,7 @@ th.col-name, td.col-name{min-width:110px}
 <button class="btn gold" onclick="createIkimina()">Shinga Ikimina →</button>
 <div class="msg" id="c_msg"></div>
 </div>
+<button class="btn sohoka" onclick="location.href='create-join.html?v=310'">Sohoka</button>
 </div>
 <div id="dashBox" style="display:none">
 <div class="tabs">
@@ -340,7 +342,6 @@ window.addPayment = async function(id){
   await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { payments:newPayments, status:newStatus });
   if(amtEl) amtEl.value='';
 };
-// --- OPTION / EDIT / DELETE ---
 window.toggleOptions = function(id){
   const el = document.getElementById('opt-'+id);
   if(el) el.style.display = el.style.display==='block' ? 'none' : 'block';
