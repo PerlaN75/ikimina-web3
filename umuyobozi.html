@@ -146,3 +146,338 @@ th.col-name, td.col-name{min-width:110px}
 <h3 style="margin-top:16px">Ingoboka Zose — Ishyura buhoro buhoro</h3>
 <div id="ingobokaList"></div>
 </div>
+<button class="btn half" style="background:#fff;color:#C00;border:2px solid #C00" onclick="logoutAdmin()">Sohoka</button>
+</div>
+</div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle">IKIMINA</h3>
+    <p id="modalText"></p>
+    <div class="modal-btns">
+      <button class="modal-no" id="modalNo" onclick="modalNo()">Hagarika</button>
+      <button class="modal-yes" id="modalYes" onclick="modalYes()">Emeza</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+let modalCb = null;
+function showModal(title, text, yesText, showNo, isDanger, cb){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalText').textContent = text;
+  const yesBtn = document.getElementById('modalYes');
+  yesBtn.textContent = yesText || 'Emeza';
+  yesBtn.className = isDanger ? 'modal-danger' : 'modal-yes';
+  document.getElementById('modalNo').style.display = showNo ? 'block' : 'none';
+  modalCb = cb || null;
+  document.getElementById('modalOverlay').style.display = 'flex';
+}
+window.showAlert = function(text){ showModal('IKIMINA', text, 'OK', false, false, null); };
+window.askConfirm = function(text, cb, danger){
+  showModal('Emeza?', text, 'Emeza', true, !!danger, cb);
+};
+window.modalYes = function(){
+  document.getElementById('modalOverlay').style.display = 'none';
+  const cb = modalCb; modalCb = null;
+  if(cb) cb();
+};
+window.modalNo = function(){ document.getElementById('modalOverlay').style.display = 'none'; modalCb = null; };
+let code = localStorage.getItem('ikimina_code');
+let user = JSON.parse(localStorage.getItem('ikimina_user') || '{}');
+let ikiminaName = localStorage.getItem('ikimina_name') || '';
+let members = [];
+let totalSavings = 0;
+let imisanzuEntries = [];
+let ingobokaEntries = [];
+function normPhone(p){ if(!p) return ''; let d=String(p).replace(/\D/g,''); if(d.startsWith('250')&&d.length===12) d=d.slice(3); if(d.startsWith('0')&&d.length===10) d=d.slice(1); if(d.length>9) d=d.slice(-9); return '0'+d; }
+function normKey(p){ const n=normPhone(p); return n? n.replace(/^0/,'') : ''; }
+function normMemberKey(m){ const ph=normKey(m.phone); if(ph) return 'P:'+ph; return 'N:'+String(m.name||'').trim().toLowerCase(); }
+function fmtDate(d){ if(!d) return ''; const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=d.split('-'); if(p.length===3) return Number(p[2])+' '+months[Number(p[1])-1]; return d; }
+function fmtMonth(d){ if(!d) return ''; const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=d.split('-'); if(p.length>=2) return months[Number(p[1])-1]+' '+p[0]; return d; }
+function getPayments(x){
+  if(Array.isArray(x.payments) && x.payments.length) return x.payments;
+  if(x.status==='paid') return [{amount:Number(x.amount||0), date:x.date}];
+  return [];
+}
+function getPaidTotal(x){ return getPayments(x).reduce((s,p)=>s+Number(p.amount||0),0); }
+function getAsigaye(x){ return Math.max(0, Number(x.amount||0) - getPaidTotal(x)); }
+function renderExcel(){
+  const datesS = [...new Set(imisanzuEntries.map(x=>x.date))].sort();
+  let head = '<tr><th class="left col-num">#</th><th class="left col-name">Izina</th>'; datesS.forEach(d=> head+='<th class="date">'+fmtDate(d)+'<br><small>'+fmtMonth(d)+'</small></th>'); head+='<th class="total">TOTAL</th></tr>';
+  document.getElementById('imisanzuHead').innerHTML = head;
+  let body='', colTotals=datesS.map(()=>0), grand=0;
+  members.forEach((m,i)=>{ let rowTotal=0; let row='<tr><td class="col-num">'+(i+1)+'</td><td class="left col-name">'+m.name+'</td>'; datesS.forEach((d,di)=>{ const amt=imisanzuEntries.filter(x=>normKey(x.memberPhone)===normKey(m.phone)&&x.date===d).reduce((s,x)=>s+Number(x.amount||0),0); rowTotal+=amt; colTotals[di]+=amt; row+='<td class="'+(amt>0?'money':'zero')+'">'+(amt>0?amt.toLocaleString():'—')+'</td>'; }); grand+=rowTotal; row+='<td class="money" style="background:#FFF8DC">'+rowTotal.toLocaleString()+'</td></tr>'; body+=row; });
+  document.getElementById('imisanzuBody').innerHTML = body || '<tr><td colspan="4" style="text-align:center;color:#999;padding:14px">Nta musanzu.</td></tr>';
+  let foot='<tr><td class="col-num"></td><td class="left col-name">TOTAL</td>'; colTotals.forEach(t=> foot+='<td>'+t.toLocaleString()+'</td>'); foot+='<td>'+grand.toLocaleString()+'</td></tr>';
+  document.getElementById('imisanzuFoot').innerHTML = foot;
+  document.getElementById('statSavings').textContent = grand.toLocaleString()+' RWF';
+  const loans = [...ingobokaEntries].sort((a,b)=> (a.date||'').localeCompare(b.date||'') || (a.memberName||'').localeCompare(b.memberName||''));
+  const payDates = [...new Set(loans.flatMap(x=>getPayments(x).map(p=>p.date)).filter(Boolean))].sort();
+  let head2 = '<tr><th class="left col-num">#</th><th class="left col-name">Izina</th><th class="date">Yose<br><small>Ingoboka</small></th>';
+  payDates.forEach(d=> head2+='<th class="paycol">Ayishyuwe<br><small>'+fmtDate(d)+'</small></th>');
+  if(payDates.length===0) head2+='<th class="paycol">Ayishyuwe</th>';
+  head2+='<th class="total">Asigaye</th></tr>';
+  document.getElementById('ingobokaHead').innerHTML = head2;
+  let body2='', totYose=0, totPaid=0, totAsigaye=0, payColTotals=payDates.map(()=>0);
+  loans.forEach((x,i)=>{
+    const amt = Number(x.amount||0);
+    const paidTotal = getPaidTotal(x);
+    const asigaye = getAsigaye(x);
+    totYose+=amt; totPaid+=paidTotal; totAsigaye+=asigaye;
+    let row='<tr><td class="col-num">'+(i+1)+'</td><td class="left col-name">'+(x.memberName||'')+'</td>';
+    row+='<td><b>'+amt.toLocaleString()+'</b><br><small style="color:#888">'+fmtDate(x.date)+'</small></td>';
+    if(payDates.length===0){ row+='<td class="zero">—</td>'; }
+    payDates.forEach((d,di)=>{
+      const pAmt = getPayments(x).filter(p=>p.date===d).reduce((s,p)=>s+Number(p.amount||0),0);
+      payColTotals[di]+=pAmt;
+      row+='<td class="'+(pAmt>0?'money':'zero')+'">'+(pAmt>0?pAmt.toLocaleString():'—')+'</td>';
+    });
+    row+='<td style="background:#FFE8E8;font-weight:800;color:#C00">'+asigaye.toLocaleString()+'</td></tr>';
+    body2+=row;
+  });
+  const colspan = 3 + Math.max(1,payDates.length) + 1;
+  document.getElementById('ingobokaBody').innerHTML = body2 || '<tr><td colspan="'+colspan+'" style="text-align:center;color:#999;padding:14px">Nta ngoboka.</td></tr>';
+  let foot2='<tr><td class="col-num"></td><td class="left col-name">TOTAL</td><td>'+totYose.toLocaleString()+'</td>';
+  if(payDates.length===0) foot2+='<td>'+totPaid.toLocaleString()+'</td>';
+  payColTotals.forEach(t=> foot2+='<td>'+t.toLocaleString()+'</td>');
+  foot2+='<td>'+totAsigaye.toLocaleString()+'</td></tr>';
+  document.getElementById('ingobokaFoot').innerHTML = foot2;
+  document.getElementById('statUnpaid').textContent = totAsigaye.toLocaleString()+' RWF';
+}
+function showDash(){
+  document.getElementById('authBox').style.display = 'none';
+  document.getElementById('dashBox').style.display = 'block';
+  document.getElementById('adminInfo').textContent = ikiminaName + ' • ' + user.name;
+  document.getElementById('ikiminaCode').textContent = code;
+  document.getElementById('ikiminaCode2').textContent = code;
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('s_date').value = today;
+  document.getElementById('l_date').value = today;
+  listenMembers(); listenImisanzu(); listenIngoboka();
+}
+if(code && user.role === 'admin'){ showDash(); }
+window.showTab = function(t){ ['genzura','imisanzu','ingoboka'].forEach(x=>{ document.getElementById('panel_'+x).style.display = x===t ? 'block':'none'; document.getElementById('t_'+x).classList.toggle('active', x===t); }); };
+window.logoutAdmin = function(){ localStorage.removeItem('ikimina_code'); localStorage.removeItem('ikimina_name'); localStorage.removeItem('ikimina_user'); location.reload(); };
+window.approveMember = async function(phone){
+  await updateDoc(doc(db,'ikiminas',code,'members',normPhone(phone)), { status:'approved' });
+  showAlert('Umewe! Izina rye rigaragara ubu.');
+};
+window.rejectMember = async function(phone){
+  askConfirm('Haka uyu muntu? Izina rye risibwa burundu.', async function(){
+    await deleteDoc(doc(db,'ikiminas',code,'members',normPhone(phone)));
+  }, true);
+};
+window.createIkimina = async function(){
+  const ikiminaName2 = document.getElementById('c_ikimina').value.trim();
+  const name = document.getElementById('c_name').value.trim();
+  const phoneRaw = document.getElementById('c_phone').value.trim();
+  const phone = normPhone(phoneRaw);
+  const actCode = document.getElementById('c_actcode').value.trim().toUpperCase();
+  const msg = document.getElementById('c_msg');
+  if(!ikiminaName2 || !name || !phone || phone.length!==10){ msg.textContent='Uzuza byose, Telefone yuzuye 10 digits.'; return; }
+  if(!actCode){ msg.textContent='Andika Activation Code wahawe. Ishyura ubanze.'; return; }
+  msg.textContent='Turimo kugenzura Code...';
+  try{
+    const codeSnap = await getDoc(doc(db,'activationCodes',actCode));
+    if(!codeSnap.exists()){ msg.textContent='Code ntiyariyo. Ishyura ubanze.'; return; }
+    if(codeSnap.data().used === true){ msg.textContent='Code yakoreshejwe. Ishyura ubone indi.'; return; }
+    let newCode='';
+    for(let i=0;i<10;i++){ const tryCode=String(Math.floor(100000+Math.random()*900000)); const exists=await getDoc(doc(db,'ikiminas',tryCode)); if(!exists.exists()){ newCode=tryCode; break; } }
+    if(!newCode){ msg.textContent='Gerageza nanone.'; return; }
+    await setDoc(doc(db,'ikiminas',newCode), { name: ikiminaName2, code:newCode, createdAt: serverTimestamp(), createdBy:name });
+    await setDoc(doc(db,'ikiminas',newCode,'members',phone), { name, phone, role:'admin', status:'approved', createdAt: serverTimestamp() });
+    await updateDoc(doc(db,'activationCodes',actCode), { used: true, usedBy: newCode, usedByName: ikiminaName2, usedAt: serverTimestamp() });
+    localStorage.setItem('ikimina_code', newCode); localStorage.setItem('ikimina_name', ikiminaName2);
+    localStorage.setItem('ikimina_user', JSON.stringify({name, phone, role:'admin'}));
+    code=newCode; user={name, phone, role:'admin'}; ikiminaName=ikiminaName2;
+    showDash();
+    showAlert('Ikimina cyashinzwe! Code: '+newCode+' — Yandike uyibike.');
+  }catch(e){ msg.textContent=e.message; }
+};
+window.loginAdmin = async function(){
+  const c = document.getElementById('a_code').value.trim();
+  const name = document.getElementById('a_name').value.trim();
+  const phoneRaw = document.getElementById('a_phone').value.trim();
+  const phone = normPhone(phoneRaw);
+  const msg = document.getElementById('a_msg');
+  if(!c || !name || !phone){ msg.textContent='Uzuza byose (Code, Izina, Telefone).'; return; }
+  msg.textContent='Turimo kwinjira...';
+  try{
+    const snap = await getDoc(doc(db,'ikiminas',c));
+    if(!snap.exists()){ msg.textContent='Code ntiyabonetse.'; return; }
+    let found=null;
+    const direct = await getDoc(doc(db,'ikiminas',c,'members',phone));
+    if(direct.exists()) found=direct.data();
+    if(!found){
+      const all = await getDocs(collection(db,'ikiminas',c,'members'));
+      all.forEach(d=>{ const m=d.data(); if(normKey(m.phone)===normKey(phone)){ if(m.role==='admin') found=m; else if(!found) found=m; } });
+    }
+    if(!found){ msg.textContent='Telefone ntiyabonetse muri iki Ikimina.'; return; }
+    if(found.role!=='admin'){ msg.textContent='Uyu si Umuyobozi w\'iki Ikimina.'; return; }
+    localStorage.setItem('ikimina_code', c); localStorage.setItem('ikimina_name', snap.data().name);
+    localStorage.setItem('ikimina_user', JSON.stringify({name:found.name, phone: normPhone(found.phone), role:'admin'}));
+    code=c; user={name:found.name, phone: normPhone(found.phone), role:'admin'}; ikiminaName=snap.data().name; showDash();
+  }catch(e){ msg.textContent=e.message; }
+};
+function listenMembers(){
+  onSnapshot(collection(db,'ikiminas',code,'members'), snap=>{
+    const byKey = new Map();
+    snap.forEach(d=>{ const m=d.data(); const k=normMemberKey(m); if(!byKey.has(k)||m.role==='admin') byKey.set(k,m); });
+    const allMembers=[...byKey.values()];
+    const pendingMembers = allMembers.filter(m => (m.status || 'approved') === 'pending');
+    members = allMembers.filter(m => (m.status || 'approved') === 'approved')
+      .sort((a,b)=> (b.role==='admin'?1:0)-(a.role==='admin'?1:0) || a.name.localeCompare(b.name));
+    const pc = document.getElementById('pendingCard');
+    if(pendingMembers.length > 0){
+      pc.style.display = 'block';
+      document.getElementById('pendingList').innerHTML = pendingMembers.map(m =>
+        '<div class="row"><div><b>'+m.name+'</b><br><small>'+normPhone(m.phone)+'</small></div>' +
+        '<div><button class="smallbtn" onclick="approveMember(\''+normPhone(m.phone)+'\')">✅ Emeza</button>' +
+        '<button class="delbtn" onclick="rejectMember(\''+normPhone(m.phone)+'\')">❌ Haka</button></div></div>'
+      ).join('');
+    } else {
+      pc.style.display = 'none';
+    }
+    document.getElementById('statMembers').textContent = members.length;
+    const opts = members.map(m=>'<option value="'+normPhone(m.phone)+'">'+m.name+' — '+normPhone(m.phone)+'</option>').join('');
+    document.getElementById('s_member').innerHTML = opts;
+    document.getElementById('l_member').innerHTML = opts;
+    renderExcel();
+  });
+}
+function listenImisanzu(){
+  onSnapshot(collection(db,'ikiminas',code,'imisanzu'), snap=>{
+    imisanzuEntries=[]; totalSavings=0;
+    snap.forEach(d=>{ const x=d.data(); imisanzuEntries.push(x); totalSavings+=Number(x.amount||0); });
+    let html='';
+    snap.forEach(d=>{ const x=d.data(); html+='<div class="row"><div><b>'+x.memberName+'</b><br><small>'+x.date+'</small></div><div><b>'+Number(x.amount).toLocaleString()+' RWF</b><button class="delbtn" onclick="deleteEntry(\'imisanzu\',\''+d.id+'\')">×</button></div></div>'; });
+    document.getElementById('imisanzuList').innerHTML = '<div class="row"><b>Total</b><b>'+totalSavings.toLocaleString()+' RWF</b></div>' + (html||'Nta musanzu.');
+    renderExcel();
+  });
+}
+function listenIngoboka(){
+  onSnapshot(collection(db,'ikiminas',code,'ingoboka'), snap=>{
+    ingobokaEntries=[];
+    let html='';
+    snap.forEach(d=>{ const x={...d.data(), _id:d.id}; ingobokaEntries.push(x);
+      const paidTotal=getPaidTotal(x); const asigaye=getAsigaye(x);
+      const pays = getPayments(x).map(p=>fmtDate(p.date)+': '+Number(p.amount).toLocaleString()).join(' • ') || 'Nta gihembo';
+      html+='<div class="row" style="align-items:flex-start"><div style="flex:1"><b>'+x.memberName+'</b><br><small>'+x.date+' • Ingoboka: '+Number(x.amount).toLocaleString()+' RWF</small><br><small>Ayishyuwe: <b style="color:#0A7A42">'+paidTotal.toLocaleString()+'</b> • Asigaye: <b style="color:#C00">'+asigaye.toLocaleString()+'</b></small><br><small style="color:#888">'+pays+'</small>';
+      html+='<div class="paybox"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Ishyura igice</b></small><button class="optbtn" onclick="toggleOptions(\''+d.id+'\')">⋮ Option</button></div>';
+      html+='<div class="optmenu" id="opt-'+d.id+'"><button class="edit" onclick="showEditLoan(\''+d.id+'')">✏️ Edit — Kosora ikosa</button><button class="del" onclick="deleteLoanConfirm(\''+d.id+'\')">🗑️ Delete — Siba iyi Ngoboka</button></div>';
+      html+='<div id="edit-'+d.id+'"></div>';
+      html+='<input class="mini" type="date" id="pay-date-'+d.id+'" value="'+new Date().toISOString().slice(0,10)+'"><input class="mini" type="number" id="pay-amt-'+d.id+'" placeholder="Amount" inputmode="numeric"><button class="smallbtn" onclick="addPayment(\''+d.id+'\')">Ishyura →</button></div></div>';
+      html+='</div>';
+    });
+    document.getElementById('ingobokaList').innerHTML = html || 'Nta ngoboka.';
+    renderExcel();
+  });
+}
+window.addImisanzu = async function(){
+  const phoneRaw = document.getElementById('s_member').value;
+  const phone = normPhone(phoneRaw);
+  const date = document.getElementById('s_date').value;
+  const amount = Number(document.getElementById('s_amount').value);
+  const msg = document.getElementById('s_msg');
+  if(!phone || !date || !amount){ msg.textContent='Uzuza byose.'; return; }
+  const m = members.find(x=>normKey(x.phone)===normKey(phone));
+  await addDoc(collection(db,'ikiminas',code,'imisanzu'), { memberPhone:phone, memberName:m?m.name:'', date, amount, createdAt:serverTimestamp() });
+  msg.textContent='Umusanzu wanditswe.'; document.getElementById('s_amount').value='';
+};
+window.addIngoboka = async function(){
+  const phoneRaw = document.getElementById('l_member').value;
+  const phone = normPhone(phoneRaw);
+  const date = document.getElementById('l_date').value;
+  const amount = Number(document.getElementById('l_amount').value);
+  const msg = document.getElementById('l_msg');
+  if(!phone || !date || !amount){ msg.textContent='Uzuza byose.'; return; }
+  const m = members.find(x=>normKey(x.phone)===normKey(phone));
+  await addDoc(collection(db,'ikiminas',code,'ingoboka'), { memberPhone:phone, memberName:m?m.name:'', date, amount, status:'unpaid', payments:[], createdAt:serverTimestamp() });
+  msg.textContent='Ingoboka yanditswe.'; document.getElementById('l_amount').value='';
+};
+window.addPayment = async function(id){
+  const amtEl = document.getElementById('pay-amt-'+id);
+  const dateEl = document.getElementById('pay-date-'+id);
+  const amount = Number(amtEl && amtEl.value);
+  const date = dateEl && dateEl.value;
+  if(!amount || !date){ showAlert('Uzuza itariki n\'amafaranga yishyuwe.'); return; }
+  const x = ingobokaEntries.find(e=>e._id===id);
+  if(!x){ showAlert('Ingoboka ntiyabonetse.'); return; }
+  const asigaye = getAsigaye(x);
+  const doPay = async function(){
+    const oldPayments = Array.isArray(x.payments) ? x.payments : (x.status==='paid' ? [{amount:Number(x.amount||0), date:x.date}] : []);
+    const newPayments = [...oldPayments, {amount, date}];
+    const newPaid = newPayments.reduce((s,p)=>s+Number(p.amount||0),0);
+    const newStatus = newPaid >= Number(x.amount||0) ? 'paid' : 'unpaid';
+    await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { payments:newPayments, status:newStatus });
+    if(amtEl) amtEl.value='';
+  };
+  if(amount > asigaye){
+    askConfirm('Uyu muntu arishyura '+amount.toLocaleString()+' ariko asigaye ni '+asigaye.toLocaleString()+'. Komeza?', doPay);
+  } else {
+    await doPay();
+  }
+};
+window.toggleOptions = function(id){
+  const el = document.getElementById('opt-'+id);
+  if(el) el.style.display = el.style.display==='block' ? 'none' : 'block';
+};
+window.showEditLoan = function(id){
+  const x = ingobokaEntries.find(e=>e._id===id);
+  if(!x) return;
+  const box = document.getElementById('edit-'+id);
+  const pays = getPayments(x);
+  let payRows = '';
+  pays.forEach((p,i)=>{
+    payRows += '<div class="editrow"><input type="date" id="ep-date-'+id+'-'+i+'" value="'+(p.date||'')+'"><input type="number" id="ep-amt-'+id+'-'+i+'" value="'+p.amount+'" inputmode="numeric"><button class="delbtn" onclick="deleteOnePayment(\''+id+'\','+i+')">×</button></div>';
+  });
+  if(!payRows) payRows = '<small style="color:#888">Nta gihembo kirimo. Ongeramo mu Ishyura igice.</small>';
+  box.innerHTML = '<div class="editbox"><b>✏️ Kosora — '+x.memberName+'</b><br><br><label>Itariki y\'Ingoboka</label><input type="date" id="el-date-'+id+'" value="'+(x.date||'')+'"><label>Ingoboka yose (RWF)</label><input type="number" id="el-amt-'+id+'" value="'+x.amount+'" inputmode="numeric"><label>Ayishyuwe — buri gihembo (Itariki + Amount)</label>'+payRows+'<button class="btn" style="margin-top:8px" onclick="saveEditLoan(\''+id+'\')">Bika ibyahinduwe ✓</button><button class="btn" style="margin-top:6px;background:#fff;color:#666;border:1px solid #DDD" onclick="cancelEditLoan(\''+id+'\')">Hagarika</button></div>';
+  const opt = document.getElementById('opt-'+id); if(opt) opt.style.display='none';
+};
+window.cancelEditLoan = function(id){ const box=document.getElementById('edit-'+id); if(box) box.innerHTML=''; };
+window.saveEditLoan = async function(id){
+  const x = ingobokaEntries.find(e=>e._id===id); if(!x) return;
+  const newDate = document.getElementById('el-date-'+id).value;
+  const newAmt = Number(document.getElementById('el-amt-'+id).value);
+  if(!newDate || !newAmt){ showAlert('Uzuza itariki n\'ingoboka yose.'); return; }
+  const pays = getPayments(x);
+  const newPayments = [];
+  for(let i=0;i<pays.length;i++){
+    const d = document.getElementById('ep-date-'+id+'-'+i).value;
+    const a = Number(document.getElementById('ep-amt-'+id+'-'+i).value);
+    if(d && a) newPayments.push({amount:a, date:d});
+  }
+  const paidTotal = newPayments.reduce((s,p)=>s+Number(p.amount||0),0);
+  const newStatus = paidTotal >= newAmt ? 'paid' : 'unpaid';
+  await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { date:newDate, amount:newAmt, payments:newPayments, status:newStatus });
+  showAlert('Byahinduwe. Asigaye nshya: '+(newAmt-paidTotal).toLocaleString()+' RWF');
+};
+window.deleteOnePayment = async function(id, idx){
+  askConfirm('Siba iki gihembo?', async function(){
+    const x = ingobokaEntries.find(e=>e._id===id); if(!x) return;
+    const pays = getPayments(x).filter((_,i)=>i!==idx);
+    const paidTotal = pays.reduce((s,p)=>s+Number(p.amount||0),0);
+    await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { payments:pays, status: paidTotal >= Number(x.amount||0) ? 'paid' : 'unpaid' });
+  }, true);
+};
+window.deleteLoanConfirm = async function(id){
+  const x = ingobokaEntries.find(e=>e._id===id); if(!x) return;
+  askConfirm('ABANYAMURYANGO BOSE BEMEYE?\n\nUfite neza ko ushaka gusiba Ingoboka ya '+x.memberName+' ('+Number(x.amount).toLocaleString()+' RWF, '+x.date+')?\n\nIbi ntibisubira inyuma.', async function(){
+    await deleteDoc(doc(db,'ikiminas',code,'ingoboka',id));
+  }, true);
+};
+window.toggleLoan = async function(id, newStatus){ await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { status:newStatus }); };
+window.deleteEntry = async function(colName, id){
+  askConfirm('Urashaka gusiba iyi nyandiko?', async function(){
+    await deleteDoc(doc(db,'ikiminas',code,colName,id));
+  }, true);
+};
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=310'); }
+</script>
+</body>
+</html>
