@@ -2,9 +2,9 @@
   "name": "OwAPC",
   "short_name": "OwAPC",
   "description": "OwAPC - Private Owner App for IKIMINA",
-  "id": "/owapc/owapc.html",
-  "scope": "/owapc/",
-  "start_url": "/owapc/owapc.html",
+  "id": "/owapc.html",
+  "scope": "/",
+  "start_url": "/owapc.html?v=400",
   "display": "standalone",
   "background_color": "#0F1F16",
   "theme_color": "#0F1F16",
@@ -20,6 +20,18 @@
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
+    },
+    {
+      "src": "OwAPC-icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    },
+    {
+      "src": "OwAPC-icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }
