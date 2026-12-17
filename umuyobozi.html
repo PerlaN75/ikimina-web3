@@ -88,16 +88,16 @@ th.col-name, td.col-name{min-width:110px}
 <p id="adminInfo" style="font-size:13px;color:#666;margin-top:4px"></p>
 <div id="authBox">
 <div class="card">
-<h3>🔑 Injira nk Umuyobozi</h3><br>
-<label>Code y Ikimina</label><input id="a_code" placeholder="E.g. 900077" inputmode="numeric">
+<h3>🔑 Injira nk’Umuyobozi</h3><br>
+<label>Code y’Ikimina</label><input id="a_code" placeholder="E.g. 900077" inputmode="numeric">
 <label>Izina ryawe</label><input id="a_name" placeholder="Amazina">
 <label>Telefone</label><input id="a_phone" placeholder="07XX XXX XXX" inputmode="tel">
-<button class="btn" onclick="loginAdmin()">Injira nk'Umuyobozi</button>
+<button class="btn" onclick="loginAdmin()">Injira nk’Umuyobozi</button>
 <div class="msg" id="a_msg"></div>
 </div>
 <div class="card" id="createCard">
 <h3>✨ Shinga Ikimina Gishya</h3><br>
-<label>Izina ry'Ikimina</label><input id="c_ikimina" placeholder="E.g. Ikimina Twiyubake">
+<label>Izina ry’Ikimina</label><input id="c_ikimina" placeholder="E.g. Ikimina Twiyubake">
 <label>Izina ryawe (Umuyobozi)</label><input id="c_name" placeholder="Amazina yawe">
 <label>Telefone</label><input id="c_phone" placeholder="07XX XXX XXX" inputmode="tel">
 <button class="btn gold" onclick="requestIkimina()">Saba Code</button>
@@ -121,7 +121,7 @@ th.col-name, td.col-name{min-width:110px}
 </div>
 <div class="card" id="panel_genzura">
 <h3>👥 Genzura Ikimina — <span id="ikiminaCode"></span></h3>
-<p style="font-size:12px;color:#888">Code y Ikimina: <b id="ikiminaCode2" style="color:#0A7A42"></b> — Sangiza iyi Code abanyamuryango babashe kwinjira</p>
+<p style="font-size:12px;color:#888">Code y’Ikimina: <b id="ikiminaCode2" style="color:#0A7A42"></b> — Sangiza iyi Code abanyamuryango babashe kwinjira</p>
 <div class="stat"><div><small>Abanyamuryango</small><b id="statMembers">0</b></div><div><small>Total Imisanzu</small><b id="statSavings">0</b></div><div><small>Atishyuwe</small><b id="statUnpaid" style="color:#C00">0</b></div></div>
 <div class="card" id="pendingCard" style="display:none">
 <h3>⏳ Abategereje Kwemezwa</h3>
@@ -309,7 +309,7 @@ function listenPendingRequest(){
     pendingRequestData = snap.data();
     const st = pendingRequestData.status || 'pending';
     if(st === 'pending'){
-      document.getElementById('requestStatus').textContent = 'Tegereza...  kwawe.';
+      document.getElementById('requestStatus').textContent = 'Tegereza... kwawe.';
       document.getElementById('requestCode').style.display = 'none';
       document.getElementById('confirmBtn').style.display = 'none';
     } else if(st === 'approved'){
@@ -371,7 +371,7 @@ window.loginAdmin = async function(){
     if(direct.exists()){ foundAny=direct.data(); if(foundAny.role==='admin') found=foundAny; }
     if(!found){ const all = await getDocs(collection(db,'ikiminas',c,'members')); all.forEach(d=>{ const m=d.data(); if(normKey(m.phone)===normKey(phone)){ if(!foundAny) foundAny=m; if(m.role==='admin') found=m; } }); }
     if(!foundAny){ msg.textContent='Telephone ntiyabonetse mu Ikimina.'; return; }
-    if(!found){ msg.textContent='Uyu si Umuyobozi w'Ikimina.'; return; }
+    if(!found){ msg.textContent='Uyu si Umuyobozi w’Ikimina.'; return; }
     localStorage.setItem('ikimina_code', c); localStorage.setItem('ikimina_name', snap.data().name);
     localStorage.setItem('ikimina_user', JSON.stringify({name:found.name, phone: normPhone(found.phone), role:'admin'}));
     code=c; user={name:found.name, phone: normPhone(found.phone), role:'admin'}; ikiminaName=snap.data().name; showDash();
@@ -387,7 +387,7 @@ function listenMembers(){
     const pc = document.getElementById('pendingCard');
     if(pendingMembers.length > 0){
       pc.style.display = 'block';
-      document.getElementById('pendingList').innerHTML = pendingMembers.map(m => '<div class="row"><div><b>'+m.name+'</b><br><small>'+normPhone(m.phone)+'</small></div><div><button class="smallbtn" onclick="approveMember(\''+normPhone(m.phone)+'\')">Emeza</button><button class="delbtn" onclick="rejectMember(\''+normPhone(m.phone)+'\')">Haka</button></div></div>').join('');
+      document.getElementById('pendingList').innerHTML = pendingMembers.map(m => "<div class=\"row\"><div><b>"+m.name+"</b><br><small>"+normPhone(m.phone)+"</small></div><div><button class=\"smallbtn\" onclick=\"approveMember('"+normPhone(m.phone)+"')\">Emeza</button><button class=\"delbtn\" onclick=\"rejectMember('"+normPhone(m.phone)+"')\">Haka</button></div></div>").join('');
     } else { pc.style.display = 'none'; }
     document.getElementById('statMembers').textContent = members.length;
     const opts = members.map(m=>'<option value="'+normPhone(m.phone)+'">'+m.name+' — '+normPhone(m.phone)+'</option>').join('');
@@ -401,7 +401,7 @@ function listenImisanzu(){
     imisanzuEntries=[]; totalSavings=0;
     snap.forEach(d=>{ const x=d.data(); imisanzuEntries.push(x); totalSavings+=Number(x.amount||0); });
     let html='';
-    snap.forEach(d=>{ const x=d.data(); html+='<div class="row"><div><b>'+x.memberName+'</b><br><small>'+x.date+'</small></div><div><b>'+Number(x.amount).toLocaleString()+' RWF</b><button class="delbtn" onclick="deleteEntry(\'imisanzu\',\''+d.id+'\')">×</button></div></div>'; });
+    snap.forEach(d=>{ const x=d.data(); html+="<div class=\"row\"><div><b>"+x.memberName+"</b><br><small>"+x.date+"</small></div><div><b>"+Number(x.amount).toLocaleString()+" RWF</b><button class=\"delbtn\" onclick=\"deleteEntry('imisanzu','"+d.id+"')\">×</button></div></div>"; });
     document.getElementById('imisanzuList').innerHTML = '<div class="row"><b>Total</b><b>'+totalSavings.toLocaleString()+' RWF</b></div>' + (html||'Nta musanzu.');
     renderExcel();
   });
@@ -412,12 +412,12 @@ function listenIngoboka(){
     snap.forEach(d=>{ const x={...d.data(), _id:d.id}; ingobokaEntries.push(x);
       const paidTotal=getPaidTotal(x); const asigaye=getAsigaye(x);
       const pays = getPayments(x).map(p=>fmtDate(p.date)+': '+Number(p.amount).toLocaleString()).join(' • ') || 'Nta gihembo';
-      html+='<div class="row" style="align-items:flex-start"><div style="flex:1"><b>'+x.memberName+'</b><br><small>'+x.date+' • Ingoboka: '+Number(x.amount).toLocaleString()+' RWF</small><br><small>Ayishyuwe: <b style="color:#0A7A42">'+paidTotal.toLocaleString()+'</b> • Asigaye: <b style="color:#C00">'+asigaye.toLocaleString()+'</b></small><br><small style="color:#888">'+pays+'</small>';
-      html+='<div class="paybox"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Ishyura igice</b></small><button class="optbtn" onclick="toggleOptions(\''+d.id+'\')">Option</button></div>';
-      html+='<div class="optmenu" id="opt-'+d.id+'"><button class="edit" onclick="showEditLoan(\''+d.id+'\')">Edit — Kosora ikosa</button><button class="del" onclick="deleteLoanConfirm(\''+d.id+'\')">Delete — Siba iyi Ngoboka</button></div>';
-      html+='<div id="edit-'+d.id+'"></div>';
-      html+='<input class="mini" type="date" id="pay-date-'+d.id+'" value="'+new Date().toISOString().slice(0,10)+'"><input class="mini" type="number" id="pay-amt-'+d.id+'" placeholder="Amount" inputmode="numeric"><button class="smallbtn" onclick="addPayment(\''+d.id+'\')">Ishyura</button></div></div>';
-      html+='</div>';
+      html+="<div class=\"row\" style=\"align-items:flex-start\"><div style=\"flex:1\"><b>"+x.memberName+"</b><br><small>"+x.date+" • Ingoboka: "+Number(x.amount).toLocaleString()+" RWF</small><br><small>Ayishyuwe: <b style=\"color:#0A7A42\">"+paidTotal.toLocaleString()+"</b> • Asigaye: <b style=\"color:#C00\">"+asigaye.toLocaleString()+"</b></small><br><small style=\"color:#888\">"+pays+"</small>";
+      html+="<div class=\"paybox\"><div style=\"display:flex;justify-content:space-between;align-items:center\"><small><b>Ishyura igice</b></small><button class=\"optbtn\" onclick=\"toggleOptions('"+d.id+"')\">Option</button></div>";
+      html+="<div class=\"optmenu\" id=\"opt-"+d.id+"\"><button class=\"edit\" onclick=\"showEditLoan('"+d.id+"')\">Edit — Kosora ikosa</button><button class=\"del\" onclick=\"deleteLoanConfirm('"+d.id+"')\">Delete — Siba iyi Ngoboka</button></div>";
+      html+="<div id=\"edit-"+d.id+"\"></div>";
+      html+="<input class=\"mini\" type=\"date\" id=\"pay-date-"+d.id+"\" value=\""+new Date().toISOString().slice(0,10)+"\"><input class=\"mini\" type=\"number\" id=\"pay-amt-"+d.id+"\" placeholder=\"Amount\" inputmode=\"numeric\"><button class=\"smallbtn\" onclick=\"addPayment('"+d.id+"')\">Ishyura</button></div></div>";
+      html+="</div>";
     });
     document.getElementById('ingobokaList').innerHTML = html || 'Nta ngoboka.';
     renderExcel();
@@ -444,7 +444,7 @@ window.addIngoboka = async function(){
 window.addPayment = async function(id){
   const amtEl = document.getElementById('pay-amt-'+id); const dateEl = document.getElementById('pay-date-'+id);
   const amount = Number(amtEl && amtEl.value); const date = dateEl && dateEl.value;
-  if(!amount || !date){ showAlert("Uzuza itariki n'amafaranga yishyuwe."); return; }
+  if(!amount || !date){ showAlert("Uzuza itariki n’amafaranga yishyuwe."); return; }
   const x = ingobokaEntries.find(e=>e._id===id); if(!x){ showAlert('Ingoboka ntiyabonetse.'); return; }
   const asigaye = getAsigaye(x);
   const doPay = async function(){
@@ -461,16 +461,16 @@ window.toggleOptions = function(id){ const el = document.getElementById('opt-'+i
 window.showEditLoan = function(id){
   const x = ingobokaEntries.find(e=>e._id===id); if(!x) return;
   const box = document.getElementById('edit-'+id); const pays = getPayments(x); let payRows = '';
-  pays.forEach((p,i)=>{ payRows += '<div class="editrow"><input type="date" id="ep-date-'+id+'-'+i+'" value="'+(p.date||'')+'"><input type="number" id="ep-amt-'+id+'-'+i+'" value="'+p.amount+'" inputmode="numeric"><button class="delbtn" onclick="deleteOnePayment(\''+id+'\','+i+')">×</button></div>'; });
+  pays.forEach((p,i)=>{ payRows += "<div class=\"editrow\"><input type=\"date\" id=\"ep-date-"+id+"-"+i+"\" value=\""+(p.date||'')+"\"><input type=\"number\" id=\"ep-amt-"+id+"-"+i+"\" value=\""+p.amount+"\" inputmode=\"numeric\"><button class=\"delbtn\" onclick=\"deleteOnePayment('"+id+"',"+i+")\">×</button></div>"; });
   if(!payRows) payRows = '<small style="color:#888">Ishyura igice.</small>';
-  box.innerHTML = '<div class="editbox"><b>Kosora — '+x.memberName+'</b><br><br><label>Itariki y'Ingoboka</label><input type="date" id="el-date-'+id+'" value="'+(x.date||'')+'"><label>Ingoboka yose (RWF)</label><input type="number" id="el-amt-'+id+'" value="'+x.amount+'" inputmode="numeric"><label>Ayishyuwe (Itariki + Amount)</label>'+payRows+'<button class="btn" style="margin-top:8px" onclick="saveEditLoan(\''+id+'\')">Bika ibyahinduwe</button><button class="btn" style="margin-top:6px;background:#fff;color:#666;border:1px solid #DDD" onclick="cancelEditLoan(\''+id+'\')">Hagarika</button></div>';
+  box.innerHTML = "<div class=\"editbox\"><b>Kosora — "+x.memberName+"</b><br><br><label>Itariki y’Ingoboka</label><input type=\"date\" id=\"el-date-"+id+"\" value=\""+(x.date||'')+"\"><label>Ingoboka yose (RWF)</label><input type=\"number\" id=\"el-amt-"+id+"\" value=\""+x.amount+"\" inputmode=\"numeric\"><label>Ayishyuwe (Itariki + Amount)</label>"+payRows+"<button class=\"btn\" style=\"margin-top:8px\" onclick=\"saveEditLoan('"+id+"')\">Bika ibyahinduwe</button><button class=\"btn\" style=\"margin-top:6px;background:#fff;color:#666;border:1px solid #DDD\" onclick=\"cancelEditLoan('"+id+"')\">Hagarika</button></div>";
   const opt = document.getElementById('opt-'+id); if(opt) opt.style.display='none';
 };
 window.cancelEditLoan = function(id){ const box=document.getElementById('edit-'+id); if(box) box.innerHTML=''; };
 window.saveEditLoan = async function(id){
   const x = ingobokaEntries.find(e=>e._id===id); if(!x) return;
   const newDate = document.getElementById('el-date-'+id).value; const newAmt = Number(document.getElementById('el-amt-'+id).value);
-  if(!newDate || !newAmt){ showAlert("Uzuza itariki n ingoboka yose."); return; }
+  if(!newDate || !newAmt){ showAlert("Uzuza itariki n’ingoboka yose."); return; }
   const pays = getPayments(x); const newPayments = [];
   for(let i=0;i<pays.length;i++){ const d = document.getElementById('ep-date-'+id+'-'+i).value; const a = Number(document.getElementById('ep-amt-'+id+'-'+i).value); if(d && a) newPayments.push({amount:a, date:d}); }
   const paidTotal = newPayments.reduce((s,p)=>s+Number(p.amount||0),0);
