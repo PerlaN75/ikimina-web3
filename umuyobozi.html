@@ -92,12 +92,12 @@ th.col-name, td.col-name{min-width:110px}
 <label>Code y Ikimina</label><input id="a_code" placeholder="E.g. 900077" inputmode="numeric">
 <label>Izina ryawe</label><input id="a_name" placeholder="Amazina">
 <label>Telefone</label><input id="a_phone" placeholder="07XX XXX XXX" inputmode="tel">
-<button class="btn" onclick="loginAdmin()">Injira nk Umuyobozi</button>
+<button class="btn" onclick="loginAdmin()">Injira nk'Umuyobozi</button>
 <div class="msg" id="a_msg"></div>
 </div>
 <div class="card" id="createCard">
 <h3>✨ Shinga Ikimina Gishya</h3><br>
-<label>Izina ry Ikimina</label><input id="c_ikimina" placeholder="E.g. Ikimina Twiyubake">
+<label>Izina ry'Ikimina</label><input id="c_ikimina" placeholder="E.g. Ikimina Twiyubake">
 <label>Izina ryawe (Umuyobozi)</label><input id="c_name" placeholder="Amazina yawe">
 <label>Telefone</label><input id="c_phone" placeholder="07XX XXX XXX" inputmode="tel">
 <button class="btn gold" onclick="requestIkimina()">Saba Code</button>
@@ -132,7 +132,7 @@ th.col-name, td.col-name{min-width:110px}
 <div class="hint">Kurura ibumoso urebe amakuru yose. — = Ntiyatanze.</div>
 <h3 style="margin-top:18px">🤝 Ingoboka</h3>
 <div class="tableWrap"><table class="loan"><thead id="ingobokaHead"></thead><tbody id="ingobokaBody"></tbody><tfoot id="ingobokaFoot"></tfoot></table></div>
-<div class="hint">Kurura ibumoso → Ayishyuwe → Asigaye. Niba Asigaye 0 = Ingoboka yarishyuwe.</div>
+<div class="hint">Kurura ibumoso → Ayishyuwe → Asigaye. Niba ari 0 = Ingoboka yarishyuwe.</div>
 </div>
 <div class="card" id="panel_imisanzu" style="display:none">
 <h3>💰 Andika Imisanzu (Ubwizigame)</h3><br>
@@ -288,7 +288,7 @@ window.requestIkimina = async function(){
     const phoneRaw = document.getElementById('c_phone').value.trim();
     const phone = normPhone(phoneRaw);
     const msg = document.getElementById('c_msg');
-    if(!ikiminaName2 || !name || !phone || phone.length!==10){ msg.textContent='Uzuza byose, Telefone yuzuye 10 digits.'; return; }
+    if(!ikiminaName2 || !name || !phone || phone.length!==10){ msg.textContent='Uzuza byose, Telephone yuzuye 10 digits.'; return; }
     msg.textContent='Turimo kohereza gusaba...';
     const ref = await addDoc(collection(db,'pendingRequests'), { ikiminaName: ikiminaName2, adminName: name, phone: phone, status: 'pending', createdAt: serverTimestamp() });
     pendingRequestId = ref.id;
@@ -309,7 +309,7 @@ function listenPendingRequest(){
     pendingRequestData = snap.data();
     const st = pendingRequestData.status || 'pending';
     if(st === 'pending'){
-      document.getElementById('requestStatus').textContent = 'Tegereza... Owner aracyareba gusaba kwawe.';
+      document.getElementById('requestStatus').textContent = 'Tegereza...  kwawe.';
       document.getElementById('requestCode').style.display = 'none';
       document.getElementById('confirmBtn').style.display = 'none';
     } else if(st === 'approved'){
@@ -361,7 +361,7 @@ window.loginAdmin = async function(){
   const phoneRaw = document.getElementById('a_phone').value.trim();
   const phone = normPhone(phoneRaw);
   const msg = document.getElementById('a_msg');
-  if(!c || !name || !phone){ msg.textContent='Uzuza byose (Code, Izina, Telefone).'; return; }
+  if(!c || !name || !phone){ msg.textContent='Uzuza byose (Code, Izina, Telephone).'; return; }
   msg.textContent='Turimo kwinjira...';
   try{
     const snap = await getDoc(doc(db,'ikiminas',c));
@@ -370,8 +370,8 @@ window.loginAdmin = async function(){
     const direct = await getDoc(doc(db,'ikiminas',c,'members',phone));
     if(direct.exists()){ foundAny=direct.data(); if(foundAny.role==='admin') found=foundAny; }
     if(!found){ const all = await getDocs(collection(db,'ikiminas',c,'members')); all.forEach(d=>{ const m=d.data(); if(normKey(m.phone)===normKey(phone)){ if(!foundAny) foundAny=m; if(m.role==='admin') found=m; } }); }
-    if(!foundAny){ msg.textContent='Telefone ntiyabonetse mu Ikimina.'; return; }
-    if(!found){ msg.textContent='Uyu si Umuyobozi w Ikimina.'; return; }
+    if(!foundAny){ msg.textContent='Telephone ntiyabonetse mu Ikimina.'; return; }
+    if(!found){ msg.textContent='Uyu si Umuyobozi w'Ikimina.'; return; }
     localStorage.setItem('ikimina_code', c); localStorage.setItem('ikimina_name', snap.data().name);
     localStorage.setItem('ikimina_user', JSON.stringify({name:found.name, phone: normPhone(found.phone), role:'admin'}));
     code=c; user={name:found.name, phone: normPhone(found.phone), role:'admin'}; ikiminaName=snap.data().name; showDash();
@@ -444,7 +444,7 @@ window.addIngoboka = async function(){
 window.addPayment = async function(id){
   const amtEl = document.getElementById('pay-amt-'+id); const dateEl = document.getElementById('pay-date-'+id);
   const amount = Number(amtEl && amtEl.value); const date = dateEl && dateEl.value;
-  if(!amount || !date){ showAlert("Uzuza itariki n amafaranga yishyuwe."); return; }
+  if(!amount || !date){ showAlert("Uzuza itariki n'amafaranga yishyuwe."); return; }
   const x = ingobokaEntries.find(e=>e._id===id); if(!x){ showAlert('Ingoboka ntiyabonetse.'); return; }
   const asigaye = getAsigaye(x);
   const doPay = async function(){
@@ -463,7 +463,7 @@ window.showEditLoan = function(id){
   const box = document.getElementById('edit-'+id); const pays = getPayments(x); let payRows = '';
   pays.forEach((p,i)=>{ payRows += '<div class="editrow"><input type="date" id="ep-date-'+id+'-'+i+'" value="'+(p.date||'')+'"><input type="number" id="ep-amt-'+id+'-'+i+'" value="'+p.amount+'" inputmode="numeric"><button class="delbtn" onclick="deleteOnePayment(\''+id+'\','+i+')">×</button></div>'; });
   if(!payRows) payRows = '<small style="color:#888">Ishyura igice.</small>';
-  box.innerHTML = '<div class="editbox"><b>Kosora — '+x.memberName+'</b><br><br><label>Itariki y Ingoboka</label><input type="date" id="el-date-'+id+'" value="'+(x.date||'')+'"><label>Ingoboka yose (RWF)</label><input type="number" id="el-amt-'+id+'" value="'+x.amount+'" inputmode="numeric"><label>Ayishyuwe (Itariki + Amount)</label>'+payRows+'<button class="btn" style="margin-top:8px" onclick="saveEditLoan(\''+id+'\')">Bika ibyahinduwe</button><button class="btn" style="margin-top:6px;background:#fff;color:#666;border:1px solid #DDD" onclick="cancelEditLoan(\''+id+'\')">Hagarika</button></div>';
+  box.innerHTML = '<div class="editbox"><b>Kosora — '+x.memberName+'</b><br><br><label>Itariki y'Ingoboka</label><input type="date" id="el-date-'+id+'" value="'+(x.date||'')+'"><label>Ingoboka yose (RWF)</label><input type="number" id="el-amt-'+id+'" value="'+x.amount+'" inputmode="numeric"><label>Ayishyuwe (Itariki + Amount)</label>'+payRows+'<button class="btn" style="margin-top:8px" onclick="saveEditLoan(\''+id+'\')">Bika ibyahinduwe</button><button class="btn" style="margin-top:6px;background:#fff;color:#666;border:1px solid #DDD" onclick="cancelEditLoan(\''+id+'\')">Hagarika</button></div>';
   const opt = document.getElementById('opt-'+id); if(opt) opt.style.display='none';
 };
 window.cancelEditLoan = function(id){ const box=document.getElementById('edit-'+id); if(box) box.innerHTML=''; };
