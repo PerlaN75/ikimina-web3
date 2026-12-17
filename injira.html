@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IKIMINA - Injira</title>
-<link rel="manifest" href="manifest.json?v=310">
+<link rel="manifest" href="manifest.json?v=402">
 <meta name="theme-color" content="#0A7A42">
-<link rel="icon" href="ikimina.jpg?v=310">
-<link rel="apple-touch-icon" href="icon-192.png?v=310">
+<link rel="icon" href="ikimina.jpg?v=402">
+<link rel="apple-touch-icon" href="icon-192.png?v=402">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
@@ -127,7 +127,7 @@ th.col-name, td.col-name{min-width:110px}
 </div>
 </div>
 <div class="card bottom-btns">
-  <button id="adminBtn" class="btn outline small" style="display:none;border-color:#D4AF37;color:#7A5A00" onclick="location.href='umuyobozi.html?v=310'">👑 Umuyobozi Dashboard</button>
+  <button id="adminBtn" class="btn outline small" style="display:none;border-color:#D4AF37;color:#7A5A00" onclick="location.href='umuyobozi.html?v=402'">👑 Umuyobozi Dashboard</button>
   <button class="btn outline small" style="margin-top:12px" onclick="goToCreateJoin()">Shinga / Injira</button>
   <button class="btn outline small" style="margin-top:12px;border-color:#C00;color:#C00" onclick="logoutIkimina()">Sohoka mu Ikimina</button>
 </div>
@@ -171,7 +171,7 @@ window.modalNo = function(){ document.getElementById('modalOverlay').style.displ
 let code = localStorage.getItem('ikimina_code');
 let name = localStorage.getItem('ikimina_name') || 'IKIMINA';
 let user = JSON.parse(localStorage.getItem('ikimina_user') || '{}');
-if(!code){ document.getElementById('loginCard').style.display = 'block'; document.getElementById('userLine').textContent = 'Injira ukoresheje Code wahawe n\'Umuyobozi wawe'; }
+if(!code){ document.getElementById('loginCard').style.display = 'block'; document.getElementById('userLine').textContent = "Injira ukoresheje Code wahawe n Umuyobozi wawe"; }
 function normPhone(p){ if(!p) return ''; let d=String(p).replace(/\D/g,''); if(d.startsWith('250')&&d.length===12) d=d.slice(3); if(d.startsWith('0')&&d.length===10) d=d.slice(1); if(d.length>9) d=d.slice(-9); return '0'+d; }
 function normKey(p){ const n=normPhone(p); return n? n.replace(/^0/,'') : ''; }
 function normMemberKey(m){ const ph=normKey(m.phone); if(ph) return 'P:'+ph; return 'N:'+String(m.name||'').trim().toLowerCase(); }
@@ -180,11 +180,11 @@ document.getElementById('codeText2').textContent = code || '-';
 document.getElementById('avatarLetter').textContent = (user.name || 'I').charAt(0).toUpperCase();
 if(code){ document.getElementById('userLine').textContent = 'Murakaza neza, ' + (user.name || '') + ' • ' + (user.role === 'admin' ? 'Umuyobozi' : 'Umunyamuryango'); }
 if(user.role === 'admin'){ document.getElementById('adminBtn').style.display = 'block'; }
-window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=310'; };
+window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=402'; };
 window.logoutIkimina = function(){
   askConfirm('Urashaka gusohoka muri ' + name + '? Uzongera kwinjira ukoresheje Code.', function(){
     localStorage.removeItem('ikimina_code'); localStorage.removeItem('ikimina_name'); localStorage.removeItem('ikimina_user');
-    window.location.href = 'create-join.html?v=310';
+    window.location.href = 'create-join.html?v=402';
   });
 };
 window.doLogin = async function(){
@@ -312,7 +312,7 @@ onSnapshot(collection(db, 'ikiminas', code, 'ingoboka'), (snap) => {
   renderIngobokaTable();
 });
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=310'); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=402'); }
 </script>
 </body>
 </html>
