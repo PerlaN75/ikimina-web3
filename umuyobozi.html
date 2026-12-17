@@ -100,14 +100,13 @@ th.col-name, td.col-name{min-width:110px}
 <label>Izina ry'Ikimina</label><input id="c_ikimina" placeholder="E.g. Ikimina Twiyubake">
 <label>Izina ryawe (Umuyobozi)</label><input id="c_name" placeholder="Amazina yawe">
 <label>Telefone</label><input id="c_phone" placeholder="07XX XXX XXX" inputmode="tel">
-<label>MoMo Code (optional)</label><input id="c_momo" placeholder="E.g. *182*... or MoMo number">
-<button class="btn gold" onclick="requestIkimina()">Saba Code yo Kwemeza →</button>
+<button class="btn gold" onclick="requestIkimina()">Saba Code</button>
 <div class="msg" id="c_msg"></div>
-<p class="hint">Uzasaba Code, Owner azayemeza, Code izagaragara hano, maze ukande Emeza.</p>
+<p class="hint">Saba Code, Code izagaragara hano, Ukande Emeza.</p>
 </div>
 <div class="card" id="requestBox" style="display:none">
-<h3>⏳ Tegereza Kwemezwa</h3>
-<p class="hint" id="requestStatus">Koherejwe... Tegereza Owner ayemeze.</p>
+<h3>⏳ Tegereza </h3>
+<p class="hint" id="requestStatus">Ubusabe bwoherejwe... Tegereza</p>
 <div class="codebig" id="requestCode" style="display:none"></div>
 <button class="btn" id="confirmBtn" style="display:none;margin-top:12px" onclick="confirmCreate()">Emeza — Shinga Ikimina ✓</button>
 <div class="msg" id="request_msg"></div>
@@ -122,7 +121,7 @@ th.col-name, td.col-name{min-width:110px}
 </div>
 <div class="card" id="panel_genzura">
 <h3>👥 Genzura Ikimina — <span id="ikiminaCode"></span></h3>
-<p style="font-size:12px;color:#888">Code y'Ikimina: <b id="ikiminaCode2" style="color:#0A7A42"></b> — Ha iyi Code abanyamuryango nibayibagirwa</p>
+<p style="font-size:12px;color:#888">Code y'Ikimina: <b id="ikiminaCode2" style="color:#0A7A42"></b> — Sangiza iyi Code abanyamuryango babashe kwinjira</p>
 <div class="stat"><div><small>Abanyamuryango</small><b id="statMembers">0</b></div><div><small>Total Imisanzu</small><b id="statSavings">0</b></div><div><small>Atishyuwe</small><b id="statUnpaid" style="color:#C00">0</b></div></div>
 <div class="card" id="pendingCard" style="display:none">
 <h3>⏳ Abategereje Kwemezwa</h3>
@@ -298,7 +297,7 @@ window.requestIkimina = async function(){
     try{ localStorage.setItem('ikimina_pending_data', JSON.stringify({ikiminaName: ikiminaName2, adminName: name, phone: phone})); }catch(e){}
     document.getElementById('createCard').style.display = 'none';
     document.getElementById('requestBox').style.display = 'block';
-    document.getElementById('requestStatus').textContent = 'Koherejwe... Tegereza Owner ayemeze. Ntufunge iyi page.';
+    document.getElementById('requestStatus').textContent = 'Ubusabe bwoherejwe... Tegereza Code. Ntufunge iyi page.';
     listenPendingRequest();
     msg.textContent='';
   }catch(e){ document.getElementById('c_msg').textContent=e.message; }
@@ -315,13 +314,13 @@ function listenPendingRequest(){
       document.getElementById('requestCode').style.display = 'none';
       document.getElementById('confirmBtn').style.display = 'none';
     } else if(st === 'approved'){
-      document.getElementById('requestStatus').textContent = 'Yemewe! Code yawe:';
+      document.getElementById('requestStatus').textContent = 'Byemejwe! Code yawe:';
       const rc = document.getElementById('requestCode');
       rc.textContent = pendingRequestData.actCode || '';
       rc.style.display = 'block';
       document.getElementById('confirmBtn').style.display = 'block';
     } else if(st === 'rejected'){
-      document.getElementById('requestStatus').textContent = 'Gusaba kwawe cyanzwe. Vugana na Owner.';
+      document.getElementById('requestStatus').textContent = 'Ubusabe ntibwemewe. Hamagara 0782572760';
       document.getElementById('requestCode').style.display = 'none';
       document.getElementById('confirmBtn').style.display = 'none';
     } else if(st === 'created'){
@@ -373,8 +372,8 @@ window.loginAdmin = async function(){
     const direct = await getDoc(doc(db,'ikiminas',c,'members',phone));
     if(direct.exists()){ foundAny=direct.data(); if(foundAny.role==='admin') found=foundAny; }
     if(!found){ const all = await getDocs(collection(db,'ikiminas',c,'members')); all.forEach(d=>{ const m=d.data(); if(normKey(m.phone)===normKey(phone)){ if(!foundAny) foundAny=m; if(m.role==='admin') found=m; } }); }
-    if(!foundAny){ msg.textContent='Telefone ntiyabonetse muri iki Ikimina.'; return; }
-    if(!found){ msg.textContent='Uyu si Umuyobozi w\'iki Ikimina.'; return; }
+    if(!foundAny){ msg.textContent='Telefone ntiyabonetse mu Ikimina.'; return; }
+    if(!found){ msg.textContent='Uyu si Umuyobozi w'Ikimina.'; return; }
     localStorage.setItem('ikimina_code', c); localStorage.setItem('ikimina_name', snap.data().name);
     localStorage.setItem('ikimina_user', JSON.stringify({name:found.name, phone: normPhone(found.phone), role:'admin'}));
     code=c; user={name:found.name, phone: normPhone(found.phone), role:'admin'}; ikiminaName=snap.data().name; showDash();
@@ -465,8 +464,8 @@ window.showEditLoan = function(id){
   const x = ingobokaEntries.find(e=>e._id===id); if(!x) return;
   const box = document.getElementById('edit-'+id); const pays = getPayments(x); let payRows = '';
   pays.forEach((p,i)=>{ payRows += '<div class="editrow"><input type="date" id="ep-date-'+id+'-'+i+'" value="'+(p.date||'')+'"><input type="number" id="ep-amt-'+id+'-'+i+'" value="'+p.amount+'" inputmode="numeric"><button class="delbtn" onclick="deleteOnePayment(\''+id+'\','+i+')">×</button></div>'; });
-  if(!payRows) payRows = '<small style="color:#888">Nta gihembo kirimo. Ongeramo mu Ishyura igice.</small>';
-  box.innerHTML = '<div class="editbox"><b>✏️ Kosora — '+x.memberName+'</b><br><br><label>Itariki y\'Ingoboka</label><input type="date" id="el-date-'+id+'" value="'+(x.date||'')+'"><label>Ingoboka yose (RWF)</label><input type="number" id="el-amt-'+id+'" value="'+x.amount+'" inputmode="numeric"><label>Ayishyuwe — buri gihembo (Itariki + Amount)</label>'+payRows+'<button class="btn" style="margin-top:8px" onclick="saveEditLoan(\''+id+'\')">Bika ibyahinduwe ✓</button><button class="btn" style="margin-top:6px;background:#fff;color:#666;border:1px solid #DDD" onclick="cancelEditLoan(\''+id+'\')">Hagarika</button></div>';
+  if(!payRows) payRows = '<small style="color:#888">Ishyura igice.</small>';
+  box.innerHTML = '<div class="editbox"><b>✏️ Kosora — '+x.memberName+'</b><br><br><label>Itariki y\'Ingoboka</label><input type="date" id="el-date-'+id+'" value="'+(x.date||'')+'"><label>Ingoboka yose (RWF)</label><input type="number" id="el-amt-'+id+'" value="'+x.amount+'" inputmode="numeric"><label>Ayishyuwe (Itariki + Amount)</label>'+payRows+'<button class="btn" style="margin-top:8px" onclick="saveEditLoan(\''+id+'\')">Bika ibyahinduwe ✓</button><button class="btn" style="margin-top:6px;background:#fff;color:#666;border:1px solid #DDD" onclick="cancelEditLoan(\''+id+'\')">Hagarika</button></div>';
   const opt = document.getElementById('opt-'+id); if(opt) opt.style.display='none';
 };
 window.cancelEditLoan = function(id){ const box=document.getElementById('edit-'+id); if(box) box.innerHTML=''; };
@@ -491,7 +490,7 @@ window.deleteOnePayment = async function(id, idx){
 };
 window.deleteLoanConfirm = async function(id){
   const x = ingobokaEntries.find(e=>e._id===id); if(!x) return;
-  askConfirm('ABANYAMURYANGO BOSE BEMEYE?\n\nUfite neza ko ushaka gusiba Ingoboka ya '+x.memberName+' ('+Number(x.amount).toLocaleString()+' RWF, '+x.date+')?\n\nIbi ntibisubira inyuma.', async function(){ await deleteDoc(doc(db,'ikiminas',code,'ingoboka',id)); }, true);
+  askConfirm('Bose barabyemera?\n\nNibyo ushaka gusiba Ingoboka ya '+x.memberName+' ('+Number(x.amount).toLocaleString()+' RWF, '+x.date+')?\n\nIbi ntibisubira inyuma.', async function(){ await deleteDoc(doc(db,'ikiminas',code,'ingoboka',id)); }, true);
 };
 window.toggleLoan = async function(id, newStatus){ await updateDoc(doc(db,'ikiminas',code,'ingoboka',id), { status:newStatus }); };
 window.deleteEntry = async function(colName, id){ askConfirm('Urashaka gusiba iyi nyandiko?', async function(){ await deleteDoc(doc(db,'ikiminas',code,colName,id)); }, true); };
