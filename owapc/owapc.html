@@ -52,7 +52,10 @@ input.left{text-align:left;letter-spacing:0}
 <h3>🔒 Master PIN</h3><br>
 <label>Enter Master PIN</label>
 <input id="masterPin" placeholder="••••" inputmode="numeric" type="password">
-<button class="btn" onclick="unlockOwner()">Login</button>
+<div style="display:flex;gap:10px">
+<button class="btn" style="flex:1" onclick="unlockOwner()">Login</button>
+<button class="btn red" style="flex:1" onclick="exitApp()">Exit</button>
+</div>
 <div class="msg" id="pin_msg"></div>
 </div>
 <div id="dashBox" style="display:none">
@@ -120,6 +123,13 @@ window.unlockOwner = async function(){
   }catch(e){ msgEl.textContent = "ERROR: " + e.message; }
 };
 window.lockOwner = function(){ localStorage.removeItem("ikimina_owner"); location.reload(); };
+window.exitApp = function(){
+  try{ window.close(); }catch(e){}
+  setTimeout(function(){
+    try{ window.location.href = "about:blank"; }catch(e){}
+    try{ window.history.back(); }catch(e){}
+  }, 200);
+};
 function showDash(){
   document.getElementById("pinBox").style.display = "none";
   document.getElementById("dashBox").style.display = "block";
