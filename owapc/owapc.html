@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OwAPC</title>
-<link rel="manifest" href="owapc-manifest.json">
+<link rel="manifest" href="owapc-manifest.json?v=400">
 <meta name="theme-color" content="#0F1F16">
 <link rel="icon" href="OwAPC-icon-512.jpg">
 <link rel="apple-touch-icon" href="OwAPC-icon-192.jpg">
@@ -91,17 +91,24 @@ window.showAlert = function(t){ showModal('OwAPC', t, 'OK', false, false, null);
 window.askConfirm = function(t, cb, danger){ showModal('Emeza?', t, 'Emeza', true, !!danger, cb); };
 window.modalYes = function(){ document.getElementById('modalOverlay').style.display='none'; const cb=modalCb; modalCb=null; if(cb) cb(); };
 window.modalNo = function(){ document.getElementById('modalOverlay').style.display='none'; modalCb=null; };
-if(localStorage.getItem('ikimina_owner')==='yes'){ showDash(); }
+// FIX: do NOT auto-showDash here. Moved to bottom after all functions defined.
 window.unlockOwner = async function(){
-  const v = document.getElementById('masterPin').value.trim();
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
-  const hash = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const snap = await getDoc(doc(db,'config','owner'));
-  if(snap.exists() && snap.data().pinHash === hash){
-    localStorage.setItem('ikimina_owner','yes'); showDash();
-  } else {
-    document.getElementById('pin_msg').textContent = 'PIN ntiyariyo.';
-  }
+  const msgEl = document.getElementById('pin_msg');
+  try{
+    const v = document.getElementById('masterPin').value.trim();
+    if(!v){ msgEl.textContent='Andika PIN.'; return; }
+    msgEl.textContent='Turimo kugenzura...';
+    if(!window.crypto || !crypto.subtle){ msgEl.textContent='Browser ntiyemera crypto. Fungura kuri HTTPS / Chrome.'; return; }
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+    const hash = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const snap = await getDoc(doc(db,'config','owner'));
+    if(!snap.exists()){ msgEl.textContent='Config owner ntiyabonetse muri Firestore.'; return; }
+    if(snap.data().pinHash === hash){
+      localStorage.setItem('ikimina_owner','yes'); showDash();
+    } else {
+      msgEl.textContent = 'PIN ntiyariyo.';
+    }
+  }catch(e){ msgEl.textContent='ERROR: '+e.message; }
 };
 window.lockOwner = function(){ localStorage.removeItem('ikimina_owner'); location.reload(); };
 function showDash(){
@@ -110,11 +117,14 @@ function showDash(){
   listenCodes(); listenIkimina();
 }
 window.generateCode = async function(){
-  let code='';
-  for(let i=0;i<10;i++){ const tryCode='ACT-'+String(Math.floor(1000+Math.random()*9000)); const ex=await getDoc(doc(db,'activationCodes',tryCode)); if(!ex.exists()){ code=tryCode; break; } }
-  if(!code){ document.getElementById('gen_msg').textContent='Gerageza nanone.'; return; }
-  await setDoc(doc(db,'activationCodes',code), { code, used:false, createdAt: serverTimestamp() });
-  document.getElementById('gen_msg').textContent='Code nshya: '+code+' — Yohereze kuri Umuyobozi wishyuye.';
+  const msgEl = document.getElementById('gen_msg');
+  try{
+    let code='';
+    for(let i=0;i<10;i++){ const tryCode='ACT-'+String(Math.floor(1000+Math.random()*9000)); const ex=await getDoc(doc(db,'activationCodes',tryCode)); if(!ex.exists()){ code=tryCode; break; } }
+    if(!code){ msgEl.textContent='Gerageza nanone.'; return; }
+    await setDoc(doc(db,'activationCodes',code), { code, used:false, createdAt: serverTimestamp() });
+    msgEl.textContent='Code nshya: '+code+' — Yohereze kuri Umuyobozi wishyuye.';
+  }catch(e){ msgEl.textContent='ERROR: '+e.message; }
 };
 function listenCodes(){
   onSnapshot(collection(db,'activationCodes'), snap=>{
@@ -125,7 +135,7 @@ function listenCodes(){
       html+='<div class="row"><div><b>'+c.code+'</b><br><small>'+(c.used ? 'Used by: '+(c.usedBy||'')+' — '+(c.usedByName||'') : 'Not used yet')+'</small></div><span class="badge '+(c.used?'used':'free')+'">'+(c.used?'USED':'FREE')+'</span></div>';
     });
     document.getElementById('codeList').innerHTML = html || 'Nta code.';
-  });
+  }, (e)=>{ document.getElementById('codeList').innerHTML='ERROR: '+e.message; });
 }
 function listenIkimina(){
   onSnapshot(collection(db,'ikiminas'), snap=>{
@@ -139,18 +149,20 @@ function listenIkimina(){
       html+='<button class="btn small" style="background:#C00;color:#fff" onclick="deleteIkimina(\''+d.id+'\',\''+(x.name||'').replace(/\'/g,'')+'\')">Delete</button></div></div>';
     });
     document.getElementById('ikiminaList').innerHTML = html || 'Nta Kimina.';
-  });
+  }, (e)=>{ document.getElementById('ikiminaList').innerHTML='ERROR: '+e.message; });
 }
 window.setStatus = async function(id, st){
-  await updateDoc(doc(db,'ikiminas',id), { status: st });
-  showAlert('Ikimina '+id+' ubu ni: '+st);
+  try{ await updateDoc(doc(db,'ikiminas',id), { status: st }); showAlert('Ikimina '+id+' ubu ni: '+st); }
+  catch(e){ showAlert('ERROR: '+e.message); }
 };
 window.deleteIkimina = async function(id, nm){
   askConfirm('Siba burundu Ikimina '+nm+' ('+id+')?\n\nIbi ntibisubira inyuma. Abanyamuryango bose bazabura access.', async function(){
-    await deleteDoc(doc(db,'ikiminas',id));
-    showAlert('Gisibwe.');
+    try{ await deleteDoc(doc(db,'ikiminas',id)); showAlert('Gisibwe.'); }
+    catch(e){ showAlert('ERROR: '+e.message); }
   }, true);
 };
+// FIX: auto-login only now, after all functions defined, wrapped
+try{ if(localStorage.getItem('ikimina_owner')==='yes'){ showDash(); } }catch(e){ try{ localStorage.removeItem('ikimina_owner'); }catch(_){} }
 </script>
 </body>
 </html>
