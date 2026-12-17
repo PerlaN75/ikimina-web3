@@ -1,4 +1,4 @@
-const CACHE = 'ikimina-v310';
+const CACHE = 'ikimina-v400';
 const FILES = [
   'index.html',
   'create-join.html',
@@ -6,10 +6,10 @@ const FILES = [
   'umuyobozi.html',
   'home.html',
   'manifest.json',
-  'ikimina.jpg?v=310',
-  'icon-192.png?v=310',
-  'icon-512.png?v=310',
-  'agaseke.jpg?v=310'
+  'ikimina.jpg?v=400',
+  'icon-192.png?v=400',
+  'icon-512.png?v=400',
+  'agaseke.jpg?v=400'
 ];
 
 self.addEventListener('install', e => {
@@ -31,6 +31,14 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (!e.request.url.startsWith('http')) return;
+  // FIX 1: NEVER intercept Firebase / Google - let browser fetch it fresh, never return HTML as JS
+  if (e.request.url.includes('gstatic.com') || e.request.url.includes('googleapis.com') || e.request.url.includes('firebase') || e.request.url.includes('firestore') || e.request.url.includes('google.com')) {
+    return;
+  }
+  // FIX 2: Only handle same-origin files, not cross-origin
+  if (!e.request.url.startsWith(self.location.origin)) {
+    return;
+  }
   if (e.request.url.includes('.html') || e.request.url.endsWith('/') || e.request.url.endsWith('.web.app') || e.request.url.includes('manifest.json')) {
     e.respondWith(
       fetch(e.request, { cache: 'no-store' }).then(res => {
@@ -50,6 +58,7 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put(e.request, copy));
       }
       return res;
-    }).catch(() => caches.match('index.html')))
+    }).catch(() => caches.match(e.request)))
+    // FIX 3: removed .catch(() => caches.match('index.html')) here - never return HTML for JS/CSS/images
   );
 });
