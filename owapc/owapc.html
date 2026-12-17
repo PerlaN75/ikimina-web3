@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="rw">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OwAPC</title>
-<link rel="manifest" href="owapc-manifest.json?v=400">
+<link rel="manifest" href="owapc-manifest.json?v=401">
 <meta name="theme-color" content="#0F1F16">
 <link rel="icon" href="OwAPC-icon-512.jpg">
 <link rel="apple-touch-icon" href="OwAPC-icon-192.jpg">
@@ -52,14 +52,14 @@ input.left{text-align:left;letter-spacing:0}
 <h3>🔒 Master PIN</h3><br>
 <label>Enter Master PIN</label>
 <input id="masterPin" placeholder="••••" inputmode="numeric" type="password">
-<button class="btn" onclick="unlockOwner()">Injira</button>
+<button class="btn" onclick="unlockOwner()">Login</button>
 <div class="msg" id="pin_msg"></div>
 </div>
 <div id="dashBox" style="display:none">
 <div class="card">
-<h3>🆕 Requests — Gitegereje Kwemezwa</h3>
-<p class="hint">When someone presses Shinga Ikimina, their details appear here instantly. You press Generate Code → Code pops up on their screen → They press Emeza → Ikimina is created.</p>
-<div id="pendingList" style="margin-top:12px">Turimo gukurura...</div>
+<h3>🆕 Requests — Awaiting Approval</h3>
+<p class="hint">When someone taps Create Group, their details appear here instantly. You tap Generate Code → Code pops up on their screen → They tap Confirm → Group is created.</p>
+<div id="pendingList" style="margin-top:12px">Loading...</div>
 </div>
 <div class="card">
 <h3>🎟️ Activation Codes</h3>
@@ -67,16 +67,16 @@ input.left{text-align:left;letter-spacing:0}
 <div id="codeList" style="margin-top:12px"></div>
 </div>
 <div class="card">
-<h3>🏦 Ibimina Byose</h3>
+<h3>🏦 All Groups</h3>
 <p class="hint">Suspend = Emergency only (abuse). NOT for payment. Payment is once, App is forever.</p>
-<div id="ikiminaList" style="margin-top:8px">Turimo gukurura...</div>
+<div id="ikiminaList" style="margin-top:8px">Loading...</div>
 </div>
-<button class="btn red" style="margin-top:14px" onclick="lockOwner()">Sohoka</button>
+<button class="btn red" style="margin-top:14px" onclick="lockOwner()">Logout</button>
 </div>
 </div>
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-box"><h3 id="modalTitle">OwAPC</h3><p id="modalText"></p>
-  <div class="modal-btns"><button class="modal-no" id="modalNo" onclick="modalNo()">Hagarika</button><button class="modal-yes" id="modalYes" onclick="modalYes()">Emeza</button></div>
+  <div class="modal-btns"><button class="modal-no" id="modalNo" onclick="modalNo()">Cancel</button><button class="modal-yes" id="modalYes" onclick="modalYes()">Confirm</button></div>
   </div>
 </div>
 <script type="module">
@@ -90,32 +90,32 @@ function showModal(title, text, yesText, showNo, isDanger, cb){
   document.getElementById("modalTitle").textContent = title;
   document.getElementById("modalText").textContent = text;
   const y = document.getElementById("modalYes");
-  y.textContent = yesText || "Emeza";
+  y.textContent = yesText || "Confirm";
   y.className = isDanger ? "modal-danger" : "modal-yes";
   document.getElementById("modalNo").style.display = showNo ? "block" : "none";
   modalCb = cb || null;
   document.getElementById("modalOverlay").style.display = "flex";
 }
 window.showAlert = function(t){ showModal("OwAPC", t, "OK", false, false, null); };
-window.askConfirm = function(t, cb, danger){ showModal("Emeza?", t, "Emeza", true, !!danger, cb); };
+window.askConfirm = function(t, cb, danger){ showModal("Confirm?", t, "Confirm", true, !!danger, cb); };
 window.modalYes = function(){ document.getElementById("modalOverlay").style.display = "none"; const cb = modalCb; modalCb = null; if(cb) cb(); };
 window.modalNo = function(){ document.getElementById("modalOverlay").style.display = "none"; modalCb = null; };
 window.unlockOwner = async function(){
   const msgEl = document.getElementById("pin_msg");
   try{
     const v = document.getElementById("masterPin").value.trim();
-    if(!v){ msgEl.textContent = "Andika PIN."; return; }
-    msgEl.textContent = "Turimo kugenzura...";
-    if(!window.crypto || !crypto.subtle){ msgEl.textContent = "Browser ntiyemera crypto. Fungura kuri HTTPS / Chrome."; return; }
+    if(!v){ msgEl.textContent = "Enter PIN."; return; }
+    msgEl.textContent = "Checking...";
+    if(!window.crypto || !crypto.subtle){ msgEl.textContent = "Browser does not support crypto. Open on HTTPS / Chrome."; return; }
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
     const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
     const snap = await getDoc(doc(db, "config", "owner"));
-    if(!snap.exists()){ msgEl.textContent = "Config owner ntiyabonetse muri Firestore."; return; }
+    if(!snap.exists()){ msgEl.textContent = "Owner config not found in Firestore."; return; }
     if(snap.data().pinHash === hash){
       localStorage.setItem("ikimina_owner", "yes");
       showDash();
     } else {
-      msgEl.textContent = "PIN ntiyariyo.";
+      msgEl.textContent = "Wrong PIN.";
     }
   }catch(e){ msgEl.textContent = "ERROR: " + e.message; }
 };
@@ -138,14 +138,14 @@ window.approveRequest = async function(id){
       const ex = await getDoc(doc(db, "activationCodes", tryCode));
       if(!ex.exists()){ code = tryCode; break; }
     }
-    if(!code){ showAlert("Gerageza nanone."); return; }
+    if(!code){ showAlert("Try again."); return; }
     await setDoc(doc(db, "activationCodes", code), { code: code, used: false, requestId: id, createdAt: serverTimestamp() });
     await updateDoc(doc(db, "pendingRequests", id), { status: "approved", actCode: code, approvedAt: serverTimestamp() });
-    showAlert("Code generated: " + code + "\n\nCode yamaze koherezwa kuri Ikimina. Tegereza ko yemeza.");
+    showAlert("Code generated: " + code + "\n\nCode has been sent to the Group. Wait for them to confirm.");
   }catch(e){ showAlert("ERROR: " + e.message); }
 };
 window.rejectRequest = async function(id){
-  askConfirm("Haka iyi request? Ikimina ntikizashyirwaho.", async function(){
+  askConfirm("Reject this request? Group will not be created.", async function(){
     try{ await updateDoc(doc(db, "pendingRequests", id), { status: "rejected" }); }catch(e){ showAlert("ERROR: " + e.message); }
   }, true);
 };
@@ -160,8 +160,8 @@ function listenPending(){
       if(x.status === "created") return;
       const st = x.status || "pending";
       const badgeClass = st === "approved" ? "free" : st === "rejected" ? "used" : "pend";
-      const badgeText = st === "approved" ? "APPROVED — Tegereza Emeza" : st === "rejected" ? "REJECTED" : "PENDING";
-      html += `<div class="row" style="align-items:flex-start"><div style="flex:1"><b>${esc(x.ikiminaName)}</b><br><small>Umuyobozi: ${esc(x.adminName)}</small><br><small>Telefone: ${esc(x.phone)}</small><br><small>MoMo: ${esc(x.momoCode || "—")}</small><br><span class="badge ${badgeClass}">${badgeText}</span>`;
+      const badgeText = st === "approved" ? "APPROVED — Waiting for Confirm" : st === "rejected" ? "REJECTED" : "PENDING";
+      html += `<div class="row" style="align-items:flex-start"><div style="flex:1"><b>${esc(x.ikiminaName)}</b><br><small>Leader: ${esc(x.adminName)}</small><br><small>Phone: ${esc(x.phone)}</small><br><small>MoMo: ${esc(x.momoCode || "—")}</small><br><span class="badge ${badgeClass}">${badgeText}</span>`;
       if(x.actCode){ html += `<div class="codebig">${esc(x.actCode)}</div>`; }
       html += `</div><div>`;
       if(st === "pending"){
@@ -170,7 +170,7 @@ function listenPending(){
       }
       html += `</div></div>`;
     });
-    document.getElementById("pendingList").innerHTML = html || "Nta request iri gutegereza.";
+    document.getElementById("pendingList").innerHTML = html || "No requests waiting.";
   }, (e) => { document.getElementById("pendingList").innerHTML = "ERROR: " + e.message; });
 }
 function listenCodes(){
@@ -182,7 +182,7 @@ function listenCodes(){
     arr.forEach(c => {
       html += `<div class="row"><div><b>${esc(c.code)}</b><br><small>${c.used ? "Used by: " + esc(c.usedBy || "") + " — " + esc(c.usedByName || "") : "Not used yet"}</small></div><span class="badge ${c.used ? "used" : "free"}">${c.used ? "USED" : "FREE"}</span></div>`;
     });
-    document.getElementById("codeList").innerHTML = html || "Nta code.";
+    document.getElementById("codeList").innerHTML = html || "No codes.";
   }, (e) => { document.getElementById("codeList").innerHTML = "ERROR: " + e.message; });
 }
 function listenIkimina(){
@@ -192,7 +192,7 @@ function listenIkimina(){
       const x = d.data();
       const st = x.status || "active";
       const safeName = String(x.name || "").replace(/'/g, "");
-      html += `<div class="row" style="align-items:flex-start"><div style="flex:1"><b>${esc(x.name)}</b><br><small>Code: ${esc(d.id)} • Umuyobozi: ${esc(x.createdBy || "")}</small><br><span class="badge ${st === "suspended" ? "susp" : "active"}">${esc(st)}</span></div><div>`;
+      html += `<div class="row" style="align-items:flex-start"><div style="flex:1"><b>${esc(x.name)}</b><br><small>Code: ${esc(d.id)} • Leader: ${esc(x.createdBy || "")}</small><br><span class="badge ${st === "suspended" ? "susp" : "active"}">${esc(st)}</span></div><div>`;
       if(st === "suspended"){
         html += `<button class="btn small" style="background:#0A7A42;color:#fff" onclick="setStatus('${d.id}','active')">Activate</button>`;
       } else {
@@ -200,16 +200,16 @@ function listenIkimina(){
       }
       html += `<button class="btn small" style="background:#C00;color:#fff" onclick="deleteIkimina('${d.id}','${esc(safeName)}')">Delete</button></div></div>`;
     });
-    document.getElementById("ikiminaList").innerHTML = html || "Nta Kimina.";
+    document.getElementById("ikiminaList").innerHTML = html || "No group.";
   }, (e) => { document.getElementById("ikiminaList").innerHTML = "ERROR: " + e.message; });
 }
 window.setStatus = async function(id, st){
-  try{ await updateDoc(doc(db, "ikiminas", id), { status: st }); showAlert("Ikimina " + id + " ubu ni: " + st); }
+  try{ await updateDoc(doc(db, "ikiminas", id), { status: st }); showAlert("Group " + id + " is now: " + st); }
   catch(e){ showAlert("ERROR: " + e.message); }
 };
 window.deleteIkimina = async function(id, nm){
-  askConfirm("Siba burundu Ikimina " + nm + " (" + id + ")?\n\nIbi ntibisubira inyuma. Abanyamuryango bose bazabura access.", async function(){
-    try{ await deleteDoc(doc(db, "ikiminas", id)); showAlert("Gisibwe."); }
+  askConfirm("Delete Group " + nm + " (" + id + ")?\n\nThis cannot be undone. All members will lose access.", async function(){
+    try{ await deleteDoc(doc(db, "ikiminas", id)); showAlert("Deleted."); }
     catch(e){ showAlert("ERROR: " + e.message); }
   }, true);
 };
