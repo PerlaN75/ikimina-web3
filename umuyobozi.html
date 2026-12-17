@@ -414,7 +414,7 @@ function listenIngoboka(){
       const pays = getPayments(x).map(p=>fmtDate(p.date)+': '+Number(p.amount).toLocaleString()).join(' • ') || 'Nta gihembo';
       html+='<div class="row" style="align-items:flex-start"><div style="flex:1"><b>'+x.memberName+'</b><br><small>'+x.date+' • Ingoboka: '+Number(x.amount).toLocaleString()+' RWF</small><br><small>Ayishyuwe: <b style="color:#0A7A42">'+paidTotal.toLocaleString()+'</b> • Asigaye: <b style="color:#C00">'+asigaye.toLocaleString()+'</b></small><br><small style="color:#888">'+pays+'</small>';
       html+='<div class="paybox"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Ishyura igice</b></small><button class="optbtn" onclick="toggleOptions(\''+d.id+'\')">Option</button></div>';
-      html+='<div class="optmenu" id="opt-'+d.id+'"><button class="edit" onclick="showEditLoan(\''+d.id+'')">Edit — Kosora ikosa</button><button class="del" onclick="deleteLoanConfirm(\''+d.id+'')">Delete — Siba iyi Ngoboka</button></div>';
+      html+='<div class="optmenu" id="opt-'+d.id+'"><button class="edit" onclick="showEditLoan(\''+d.id+'\')">Edit — Kosora ikosa</button><button class="del" onclick="deleteLoanConfirm(\''+d.id+'\')">Delete — Siba iyi Ngoboka</button></div>';
       html+='<div id="edit-'+d.id+'"></div>';
       html+='<input class="mini" type="date" id="pay-date-'+d.id+'" value="'+new Date().toISOString().slice(0,10)+'"><input class="mini" type="number" id="pay-amt-'+d.id+'" placeholder="Amount" inputmode="numeric"><button class="smallbtn" onclick="addPayment(\''+d.id+'\')">Ishyura</button></div></div>';
       html+='</div>';
