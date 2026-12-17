@@ -446,7 +446,7 @@ window.addIngoboka = async function(){
 window.addPayment = async function(id){
   const amtEl = document.getElementById('pay-amt-'+id); const dateEl = document.getElementById('pay-date-'+id);
   const amount = Number(amtEl && amtEl.value); const date = dateEl && dateEl.value;
-  if(!amount || !date){ showAlert('Uzuza itariki n\'amafaranga yishyuwe.'); return; }
+  if(!amount || !date){ showAlert('Uzuza itariki n'amafaranga yishyuwe.'); return; }
   const x = ingobokaEntries.find(e=>e._id===id); if(!x){ showAlert('Ingoboka ntiyabonetse.'); return; }
   const asigaye = getAsigaye(x);
   const doPay = async function(){
