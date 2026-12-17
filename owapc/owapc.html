@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OwAPC</title>
-<link rel="manifest" href="owapc-manifest.json?v=401">
+<link rel="manifest" href="owapc-manifest.json?v=402">
 <meta name="theme-color" content="#0F1F16">
 <link rel="icon" href="OwAPC-icon-512.jpg">
 <link rel="apple-touch-icon" href="OwAPC-icon-192.jpg">
@@ -171,7 +171,7 @@ function listenPending(){
       const st = x.status || "pending";
       const badgeClass = st === "approved" ? "free" : st === "rejected" ? "used" : "pend";
       const badgeText = st === "approved" ? "APPROVED — Waiting for Confirm" : st === "rejected" ? "REJECTED" : "PENDING";
-      html += `<div class="row" style="align-items:flex-start"><div style="flex:1"><b>${esc(x.ikiminaName)}</b><br><small>Leader: ${esc(x.adminName)}</small><br><small>Phone: ${esc(x.phone)}</small><br><small>MoMo: ${esc(x.momoCode || "—")}</small><br><span class="badge ${badgeClass}">${badgeText}</span>`;
+      html += `<div class="row" style="align-items:flex-start"><div style="flex:1"><b>${esc(x.ikiminaName)}</b><br><small>Leader: ${esc(x.adminName)}</small><br><small>Phone: ${esc(x.phone)}</small><br><span class="badge ${badgeClass}">${badgeText}</span>`;
       if(x.actCode){ html += `<div class="codebig">${esc(x.actCode)}</div>`; }
       html += `</div><div>`;
       if(st === "pending"){
