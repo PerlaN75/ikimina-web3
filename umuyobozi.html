@@ -309,7 +309,7 @@ function listenPendingRequest(){
     pendingRequestData = snap.data();
     const st = pendingRequestData.status || 'pending';
     if(st === 'pending'){
-      document.getElementById('requestStatus').textContent = 'Tegereza... kwawe.';
+      document.getElementById('requestStatus').textContent = 'Tegereza uhabwe Code.';
       document.getElementById('requestCode').style.display = 'none';
       document.getElementById('confirmBtn').style.display = 'none';
     } else if(st === 'approved'){
