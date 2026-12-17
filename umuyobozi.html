@@ -159,12 +159,32 @@ th.col-name, td.col-name{min-width:110px}
     </div>
   </div>
 </div>
+<script>
+window.__moduleOK = false;
+window.addEventListener('error', function(e){
+  var m = document.getElementById('a_msg');
+  var c = document.getElementById('c_msg');
+  if(m) m.textContent = 'MODULE ERROR: ' + (e.message || 'load failed');
+  if(c) c.textContent = 'MODULE ERROR: ' + (e.message || 'load failed');
+});
+setTimeout(function(){
+  if(!window.__moduleOK){
+    var m = document.getElementById('a_msg');
+    var c = document.getElementById('c_msg');
+    if(m) m.textContent = 'MODULE DID NOT LOAD - Firebase import failed / SW blocked';
+    if(c) c.textContent = 'MODULE DID NOT LOAD - Firebase import failed / SW blocked';
+    window.loginAdmin = function(){ alert('MODULE DID NOT LOAD'); };
+    window.createIkimina = function(){ alert('MODULE DID NOT LOAD'); };
+  }
+}, 3000);
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyCqd9jzcIpQD0iqYHiHymbffymIyBcG978", authDomain: "ikimina-web3.firebaseapp.com", projectId: "ikimina-web3", storageBucket: "ikimina-web3.firebasestorage.app", messagingSenderId: "273350291130", appId: "1:273350291130:web:2e4e28fc72bd2562c85c83", measurementId: "G-N9ECRRELB2" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+window.__moduleOK = true;
 let modalCb = null;
 function showModal(title, text, yesText, showNo, isDanger, cb){
   document.getElementById('modalTitle').textContent = title;
