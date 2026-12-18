@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IKIMINA</title>
-<link rel="manifest" href="manifest.json?v=403">
+<link rel="manifest" href="manifest.json?v=405">
 <meta name="theme-color" content="#0A7A42">
-<link rel="icon" href="icon-192.png?v=403">
-<link rel="apple-touch-icon" href="icon-192.png?v=403">
+<link rel="icon" href="icon-192.png?v=405">
+<link rel="apple-touch-icon" href="icon-192.png?v=405">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#0A7A42;min-height:100vh;display:flex;justify-content:center}
@@ -28,7 +28,7 @@ h1 span{color:#D4AF37}
 </head>
 <body>
 <div class="app">
-  <img src="agaseke.jpg?v=403" alt="Agaseke" class="agaseke">
+  <img src="agaseke.jpg?v=405" alt="Agaseke" class="agaseke">
   <h1>IKI<span>MINA</span></h1>
   <div class="sub"><b>Izigamire wiyubakira Ejo Hawe Heza</b></div>
   <div class="card"><p>
@@ -39,10 +39,10 @@ h1 span{color:#D4AF37}
   </p></div>
   <button class="btn" id="installBtn" onclick="doInstall()">📲 Install App</button>
   <button class="btn2" onclick="enterApp()">Open App →</button>
-  <div class="small"><b>Secured - Faster - Reliable</b><br>Kigali - Rwanda V.403</div>
+  <div class="small"><b>Secured - Faster - Reliable</b><br>Kigali - Rwanda V.405</div>
 </div>
 <script>
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js?v=403'); }
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js?v=405'); }
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -58,8 +58,8 @@ async function doInstall() {
   }
 }
 function enterApp() {
-  if (localStorage.getItem('ikimina_code')) { window.location.href = 'injira.html?v=403'; }
-  else { window.location.href = 'create-join.html?v=403'; }
+  if (localStorage.getItem('ikimina_code')) { window.location.href = 'injira.html?v=405'; }
+  else { window.location.href = 'create-join.html?v=405'; }
 }
 </script>
 </body>
