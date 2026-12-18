@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IKIMINA - Injira</title>
-<link rel="manifest" href="manifest.json?v=403">
+<link rel="manifest" href="manifest.json?v=405">
 <meta name="theme-color" content="#0A7A42">
-<link rel="icon" href="ikimina.jpg?v=403">
-<link rel="apple-touch-icon" href="icon-192.png?v=403">
+<link rel="icon" href="ikimina.jpg?v=405">
+<link rel="apple-touch-icon" href="icon-192.png?v=405">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
@@ -27,11 +27,12 @@ body{background:#EAF5ED;min-height:100vh;padding-bottom:28px;color:#12261A}
 .card{background:#fff;margin:16px 16px 0;border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .card h3{font-size:16px;margin-bottom:12px}
 label{font-size:12px;font-weight:700;color:#666;display:block;margin-bottom:5px}
-input{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px;font-size:15px;margin-bottom:10px;outline:none;background:#FBFBFB}
+input,select{width:100%;padding:12px;border:2px solid #E5E5E5;border-radius:12px;font-size:15px;margin-bottom:10px;outline:none;background:#FBFBFB}
 .btn{width:100%;background:#0A7A42;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer}
 .btn.outline{background:#fff;color:#0A7A42;border:2px solid #0A7A42}
 .btn.small{width:50%;display:block;margin:0 auto}
 .btn:active{transform:scale(.98)}
+.optbtn{padding:7px 10px;border:1px solid #DDD;border-radius:8px;font-weight:800;font-size:12px;background:#fff;color:#333;cursor:pointer}
 .badge{background:#E8F5ED;color:#0A7A42;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
 .badge.admin{background:#FFF3C4;color:#7A5A00}
 .badge.paid{background:#E8F5ED;color:#0A7A42}
@@ -85,6 +86,7 @@ th.col-name, td.col-name{min-width:110px}
 .modal-yes{background:#0A7A42;color:#fff}
 .modal-no{background:#F0F0F0;color:#333}
 .modal-danger{background:#C00;color:#fff}
+.fine-reason{font-size:11px;color:#6A1B9A;font-weight:700;display:block}
 </style>
 </head>
 <body>
@@ -128,8 +130,20 @@ th.col-name, td.col-name{min-width:110px}
 </div>
 <div class="card">
   <h3>📋 Ibihano</h3>
+  <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+    <label style="margin:0">Filter Impamvu:</label>
+    <select id="fineFilter" onchange="setFineFilter(this.value)" style="width:auto;margin:0;padding:8px 10px">
+      <option value="ALL">Byose</option>
+      <option value="Gusiba">Gusiba</option>
+      <option value="Gusakuza">Gusakuza</option>
+      <option value="Gukererwa">Gukererwa</option>
+      <option value="Kwitaba Phone">Kwitaba Phone</option>
+      <option value="Kutizigama">Kutizigama</option>
+    </select>
+    <button class="optbtn" onclick="document.getElementById('fineFilter').value='ALL';setFineFilter('ALL')">Siba Filter</button>
+  </div>
   <div class="tableWrap"><table class="fine"><thead id="ibihanoHead"></thead><tbody id="ibihanoBody"><tr><td colspan="4" class="empty">Turimo gukurura...</td></tr></tbody><tfoot id="ibihanoFoot"></tfoot></table></div>
-  <div class="hint">Kurura ibumoso ubone Data zose → Ayishyuwe → Asigaye. Niba handitse 0 = Cyarishyuwe.</div>
+  <div class="hint">Kurura ibumoso ubone Data zose → Buri tariki: Igihano + Impamvu. Urugero: 200 - Gukererwa.</div>
 </div>
 <div class="card">
   <h3>💰 Imisanzu Yanjye</h3>
@@ -149,7 +163,7 @@ th.col-name, td.col-name{min-width:110px}
 </div>
 </div>
 <div class="card bottom-btns">
-  <button id="adminBtn" class="btn outline small" style="display:none;border-color:#D4AF37;color:#7A5A00" onclick="location.href='umuyobozi.html?v=403'">👑 Umuyobozi Dashboard</button>
+  <button id="adminBtn" class="btn outline small" style="display:none;border-color:#D4AF37;color:#7A5A00" onclick="location.href='umuyobozi.html?v=405'">👑 Umuyobozi Dashboard</button>
   <button class="btn outline small" style="margin-top:12px" onclick="goToCreateJoin()">Shinga / Injira</button>
   <button class="btn outline small" style="margin-top:12px;border-color:#C00;color:#C00" onclick="logoutIkimina()">Sohoka mu Ikimina</button>
 </div>
@@ -202,11 +216,11 @@ document.getElementById('codeText2').textContent = code || '-';
 document.getElementById('avatarLetter').textContent = (user.name || 'I').charAt(0).toUpperCase();
 if(code){ document.getElementById('userLine').textContent = 'Murakaza neza, ' + (user.name || '') + ' • ' + (user.role === 'admin' ? 'Umuyobozi' : 'Umunyamuryango'); }
 if(user.role === 'admin'){ document.getElementById('adminBtn').style.display = 'block'; }
-window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=403'; };
+window.goToCreateJoin = function(){ window.location.href = 'create-join.html?v=405'; };
 window.logoutIkimina = function(){
   askConfirm('Urashaka gusohoka muri ' + name + '? Uzongera kwinjira ukoresheje Code.', function(){
     localStorage.removeItem('ikimina_code'); localStorage.removeItem('ikimina_name'); localStorage.removeItem('ikimina_user');
-    window.location.href = 'create-join.html?v=403';
+    window.location.href = 'create-join.html?v=405';
   });
 };
 window.doLogin = async function(){
@@ -240,6 +254,11 @@ function getPayments(x){
 }
 function getPaidTotal(x){ return getPayments(x).reduce((s,p)=>s+Number(p.amount||0),0); }
 function getAsigaye(x){ return Math.max(0, Number(x.amount||0) - getPaidTotal(x)); }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+// --- IBIHANO Filter ---
+let fineFilter = 'ALL';
+function fineMatches(f){ return fineFilter === 'ALL' || (f.reason||'') === fineFilter; }
+window.setFineFilter = function(v){ fineFilter = v || 'ALL'; const f1=document.getElementById('fineFilter'); if(f1) f1.value=fineFilter; renderIbihanoTable(); };
 let membersList = [];
 let imisanzuEntries = [];
 let ingobokaEntries = [];
@@ -303,40 +322,45 @@ function renderIngobokaTable(){
   document.getElementById('ingobokaFoot').innerHTML = foot;
 }
 function renderIbihanoTable(){
-  const fines = [...ibihanoEntries].sort((a,b)=> (a.date||'').localeCompare(b.date||'') || (a.memberName||'').localeCompare(b.memberName||''));
-  const payDates = [...new Set(fines.flatMap(x=>getPayments(x).map(p=>p.date)).filter(Boolean))].sort();
-  let head = '<tr><th class="left col-num">#</th><th class="left col-name">Izina</th><th class="date">Yose<br><small>Igihano</small></th>';
-  payDates.forEach(d=> head += '<th class="paycol">Ayishyuwe<br><small>' + fmtDate(d) + '</small></th>');
-  if(payDates.length===0) head += '<th class="paycol">Ayishyuwe</th>';
-  head += '<th class="total">Asigaye</th></tr>';
+  const datesF = [...new Set(ibihanoEntries.filter(f=>fineMatches(f)).map(x=>x.date))].sort();
+  let head = '<tr><th class="left col-num">#</th><th class="left col-name">Izina</th>';
+  datesF.forEach(d=> head += '<th class="date">' + fmtDate(d) + '<br><small>' + fmtMonth(d) + '</small></th>');
+  head += '<th class="total">Yose</th><th class="paycol">Ayishyuwe</th><th class="total">Asigaye</th></tr>';
   document.getElementById('ibihanoHead').innerHTML = head;
-  let body = ''; let totYose=0, totPaid=0, totAsigaye=0, payColTotals=payDates.map(()=>0);
+  let body = ''; let colTotals = datesF.map(()=>0); let grand=0, grandPaid=0, grandLeft=0;
   let myTotal=0, myPaid=0, myLeft=0, myHtml='';
-  fines.forEach((x,i)=>{
-    const amt = Number(x.amount||0); const paidTotal = getPaidTotal(x); const asigaye = getAsigaye(x);
-    totYose+=amt; totPaid+=paidTotal; totAsigaye+=asigaye;
-    const isMe = normKey(x.memberPhone)===normKey(user.phone);
-    if(isMe){
-      myTotal+=amt; myPaid+=paidTotal; myLeft+=asigaye;
-      myHtml += '<div class="saving-row"><span>' + fmtDate(x.date) + ' • Igihano: ' + amt.toLocaleString() + ' • Ayishyuwe: ' + paidTotal.toLocaleString() + '</span><b style="color:#C00">' + asigaye.toLocaleString() + ' RWF</b></div>';
-    }
-    let row = '<tr class="' + (isMe?'me':'') + '"><td class="col-num">' + (i+1) + '</td><td class="left col-name">' + (x.memberName||'') + (isMe?' ⭐':'') + '</td>';
-    row += '<td><b>' + amt.toLocaleString() + '</b><br><small style="color:#888">' + fmtDate(x.date) + '</small></td>';
-    if(payDates.length===0) row += '<td class="zero">—</td>';
-    payDates.forEach((d,di)=>{
-      const pAmt = getPayments(x).filter(p=>p.date===d).reduce((s,p)=>s+Number(p.amount||0),0);
-      payColTotals[di]+=pAmt;
-      row += '<td class="' + (pAmt>0?'money':'zero') + '">' + (pAmt>0?pAmt.toLocaleString():'—') + '</td>';
+  membersList.forEach((m,i)=>{
+    const myFines = ibihanoEntries.filter(x=>normKey(x.memberPhone)===normKey(m.phone));
+    const myFiltered = myFines.filter(f=>fineMatches(f));
+    let rowYose=0;
+    const isMe = normKey(m.phone)===normKey(user.phone);
+    let row = '<tr class="' + (isMe?'me':'') + '"><td class="col-num">' + (i+1) + '</td><td class="left col-name">' + m.name + (isMe?' ⭐':'') + '</td>';
+    datesF.forEach((d,di)=>{
+      const dayFines = myFiltered.filter(x=>x.date===d);
+      const dayTotal = dayFines.reduce((s,x)=>s+Number(x.amount||0),0);
+      rowYose+=dayTotal; colTotals[di]+=dayTotal;
+      if(dayTotal>0){
+        const lines = dayFines.map(f=> '<b>'+Number(f.amount).toLocaleString()+'</b>' + (f.reason ? '<span class="fine-reason">'+escHtml(f.reason)+'</span>' : '')).join('<div style="border-top:1px dashed #DDD;margin:4px 0"></div>');
+        row += '<td style="background:#FAF5FF">' + lines + '</td>';
+      } else { row += '<td class="zero">—</td>'; }
     });
-    row += '<td style="background:#F3E5F5;font-weight:800;color:#6A1B9A">' + asigaye.toLocaleString() + '</td></tr>';
+    const rowPaid = myFiltered.reduce((s,x)=>s+getPaidTotal(x),0);
+    const rowLeft = Math.max(0, rowYose - rowPaid);
+    grand+=rowYose; grandPaid+=rowPaid; grandLeft+=rowLeft;
+    if(isMe){
+      myTotal=rowYose; myPaid=rowPaid; myLeft=rowLeft;
+      myHtml = myFiltered.map(x=> '<div class="saving-row"><span>' + fmtDate(x.date) + ' • ' + escHtml(x.reason||'') + ' • Ayishyuwe: ' + getPaidTotal(x).toLocaleString() + '</span><b style="color:#C00">' + getAsigaye(x).toLocaleString() + ' RWF</b></div>').join('');
+    }
+    row += '<td class="money" style="background:#F3E5F5">' + rowYose.toLocaleString() + '</td>';
+    row += '<td class="money">' + rowPaid.toLocaleString() + '</td>';
+    row += '<td style="background:#F3E5F5;font-weight:800;color:#6A1B9A">' + rowLeft.toLocaleString() + '</td></tr>';
     body += row;
   });
-  const colspan = 3 + Math.max(1,payDates.length) + 1;
+  const colspan = 2 + datesF.length + 3;
   document.getElementById('ibihanoBody').innerHTML = body || '<tr><td colspan="'+colspan+'" class="empty">Nta gihano.</td></tr>';
-  let foot = '<tr><td class="col-num"></td><td class="left col-name">TOTAL</td><td>' + totYose.toLocaleString() + '</td>';
-  if(payDates.length===0) foot += '<td>' + totPaid.toLocaleString() + '</td>';
-  payColTotals.forEach(t=> foot += '<td>' + t.toLocaleString() + '</td>');
-  foot += '<td>' + totAsigaye.toLocaleString() + '</td></tr>';
+  let foot = '<tr><td class="col-num"></td><td class="left col-name">TOTAL</td>';
+  colTotals.forEach(t=> foot += '<td>' + t.toLocaleString() + '</td>');
+  foot += '<td>' + grand.toLocaleString() + '</td><td>' + grandPaid.toLocaleString() + '</td><td>' + grandLeft.toLocaleString() + '</td></tr>';
   document.getElementById('ibihanoFoot').innerHTML = foot;
   document.getElementById('myFineTotal').textContent = myTotal.toLocaleString() + ' RWF';
   document.getElementById('myFinePaid').textContent = myPaid.toLocaleString() + ' RWF';
@@ -381,7 +405,7 @@ onSnapshot(collection(db, 'ikiminas', code, 'ibihano'), (snap) => {
   renderIbihanoTable();
 });
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=403'); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=405'); }
 </script>
 </body>
 </html>
