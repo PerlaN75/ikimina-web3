@@ -1,4 +1,4 @@
-const CACHE = 'ikimina-v402';
+const CACHE = 'ikimina-v403';
 const FILES = [
   'index.html',
   'create-join.html',
