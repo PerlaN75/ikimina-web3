@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IKIMINA - Hitamo</title>
-<link rel="manifest" href="manifest.json?v=402">
+<link rel="manifest" href="manifest.json?v=403">
 <meta name="theme-color" content="#0A7A42">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
@@ -28,24 +28,24 @@ p.sub{font-size:13px;color:#666;margin-top:4px}
 <h1>IKI<span>MINA</span></h1>
 <p class="sub">Hitamo uko winjira:</p>
 
-<div class="card green" id="continueCard" style="display:none" onclick="location.href='injira.html?v=402'">
+<div class="card green" id="continueCard" style="display:none" onclick="location.href='injira.html?v=403'">
 <h3>✅ Komeza muri <span id="continueName"></span></h3>
 <p>Usanzwe winjiye. Kanda hano ujye mu Ikimina utongeye kwinjiza Code.</p>
-<button class="btn" onclick="event.stopPropagation();location.href='injira.html?v=402'">Komeza </button>
+<button class="btn" onclick="event.stopPropagation();location.href='injira.html?v=403'">Komeza </button>
 </div>
 
-<div class="card" onclick="location.href='injira.html?v=402'">
+<div class="card" onclick="location.href='injira.html?v=403'">
 <h3>🔑 Injira — Umunyamuryango</h3>
 <p>Kwiyandikisha bwa mbere, cyangwa kwinjira niba waranditswe. Ukeneye: Code, Izina, Telephone.</p>
-<button class="btn" onclick="event.stopPropagation();location.href='injira.html?v=402'">Injira </button>
+<button class="btn" onclick="event.stopPropagation();location.href='injira.html?v=403'">Injira </button>
 </div>
-<div class="card gold" onclick="location.href='umuyobozi.html?v=402'">
+<div class="card gold" onclick="location.href='umuyobozi.html?v=403'">
 <h3>👑 Umuyobozi</h3>
-<p>Shinga Ikimina, Genzura Ikimina, Andika Imisanzu, Andika Ingoboka.</p>
-<button class="btn gold" onclick="event.stopPropagation();location.href='umuyobozi.html?v=402'">Umuyobozi </button>
+<p>Shinga Ikimina, Genzura Ikimina, Andika Imisanzu, Andika Ingoboka, Andika Ibihano.</p>
+<button class="btn gold" onclick="event.stopPropagation();location.href='umuyobozi.html?v=403'">Umuyobozi </button>
 </div>
 
-<button class="btn sohoka" onclick="location.href='index.html?v=402'">Sohoka</button>
+<button class="btn sohoka" onclick="location.href='index.html?v=403'">Sohoka</button>
 </div>
 <script>
 const code = localStorage.getItem('ikimina_code');
@@ -54,7 +54,7 @@ if(code && name){
   document.getElementById('continueName').textContent = name;
   document.getElementById('continueCard').style.display = 'block';
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=402'); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=403'); }
 </script>
 </body>
 </html>
